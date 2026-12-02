@@ -211,7 +211,7 @@ JSON with an escaped newline immediately before a matched value, such as
 `git@github.com`. It reports `reason=sanitize kind=bad_body`, even under
 `sanitize`. The JSON escape repair in v0.3.3 fixes this in code;
 changing SSH permissions, disabling email detection, or enabling passthrough
-is not the remedy. See the [dataflow regression report](https://github.com/rozdolsky33/cui-proxy/blob/main/docs/verification-results/2026-11-08-json-escape-dataflow.md)
+is not the remedy. See the [dataflow regression report](https://github.com/cnopslabs/cui-proxy/blob/main/docs/verification-results/2026-11-08-json-escape-dataflow.md)
 for the affected paths and verification scope. Upgrade to v0.3.3 or later and
 restart the running proxy to use the repair.
 

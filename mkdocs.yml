@@ -4,9 +4,9 @@ site_description: >-
   synthetic values before it reaches the model and restores the originals in
   streamed responses, so your coding agent's tool calls still run against real
   systems.
-site_url: https://rozdolsky33.github.io/cui-proxy/
-repo_url: https://github.com/rozdolsky33/cui-proxy
-repo_name: rozdolsky33/cui-proxy
+site_url: https://cnopslabs.github.io/cui-proxy/
+repo_url: https://github.com/cnopslabs/cui-proxy
+repo_name: cnopslabs/cui-proxy
 edit_uri: edit/main/docs/
 copyright: cui-proxy · MIT licensed · Documentation for v0.5.0
 docs_dir: docs

@@ -444,7 +444,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .starting: return "Starting…"
         case .stopped: return "Stopped"
         case .needsSetup: return "Needs a config: choose “Create starter config…”"
-        case .binaryMissing: return "cui-proxy not found (brew install rozdolsky33/tap/cui-proxy); checking again…"
+        case .binaryMissing: return "cui-proxy not found (brew install cnopslabs/tap/cui-proxy); checking again…"
         case .failed(let why): return why
         }
     }
@@ -646,7 +646,7 @@ func documentationURL() -> URL? {
 // `cui-proxy menubar install`. Falls back to the latest release.
 func onlineDocumentationURL() -> URL {
     if let s = infoString("CUIProxyOnlineDocs"), let u = URL(string: s), u.scheme == "https" { return u }
-    return URL(string: "https://rozdolsky33.github.io/cui-proxy/latest/")!
+    return URL(string: "https://cnopslabs.github.io/cui-proxy/latest/")!
 }
 
 // MARK: - Entry point

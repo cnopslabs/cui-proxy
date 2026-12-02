@@ -1,11 +1,11 @@
 # cui-proxy
 
-**Current published patch: [v0.7.4](https://github.com/rozdolsky33/cui-proxy/releases/tag/v0.7.4).** See the [supervised text-only guide](https://github.com/rozdolsky33/cui-proxy/blob/main/docs/early-trial.md). The recommended trial configuration blocks attachments. Version 0.7.4 publishes the unchanged, qualified frozen artifacts. Its native attachment checks, full soak and scoped 123-job reference verification pass; independent manual assessment supports the documented four-client technical scope. See the [qualification closeout](https://github.com/rozdolsky33/cui-proxy/blob/main/docs/verification-results/2026-11-27-v074-closeout.md) for capacity limits.
+**Current published patch: [v0.7.4](https://github.com/cnopslabs/cui-proxy/releases/tag/v0.7.4).** See the [supervised text-only guide](https://github.com/cnopslabs/cui-proxy/blob/main/docs/early-trial.md). The recommended trial configuration blocks attachments. Version 0.7.4 publishes the unchanged, qualified frozen artifacts. Its native attachment checks, full soak and scoped 123-job reference verification pass; independent manual assessment supports the documented four-client technical scope. See the [qualification closeout](https://github.com/cnopslabs/cui-proxy/blob/main/docs/verification-results/2026-11-27-v074-closeout.md) for capacity limits.
 
-**[Read the documentation](https://rozdolsky33.github.io/cui-proxy/)** ·
-[Quick start](https://rozdolsky33.github.io/cui-proxy/quickstart/) ·
-[Configuration recipes](https://rozdolsky33.github.io/cui-proxy/recipes/) ·
-[Dashboard guide](https://rozdolsky33.github.io/cui-proxy/dashboard/)
+**[Read the documentation](https://cnopslabs.github.io/cui-proxy/)** ·
+[Quick start](https://cnopslabs.github.io/cui-proxy/quickstart/) ·
+[Configuration recipes](https://cnopslabs.github.io/cui-proxy/recipes/) ·
+[Dashboard guide](https://cnopslabs.github.io/cui-proxy/dashboard/)
 
 Local proxy for Codex CLI that masks values recognized by configured rules in
 supported requests and restores known replacements in supported streamed
@@ -49,7 +49,7 @@ dashboard. The steps below require Homebrew and Apple’s Command Line Tools.
 **1. Install**
 
 ```sh
-brew install rozdolsky33/tap/cui-proxy
+brew install cnopslabs/tap/cui-proxy
 ```
 
 **2. Create your starter config**
@@ -103,7 +103,7 @@ If the icon shows `!`, or Codex gets an error, see
 ## Quick start (terminal, Linux or no menu bar)
 
 ```sh
-brew install rozdolsky33/tap/cui-proxy              # or the curl installer, see docs/install.md
+brew install cnopslabs/tap/cui-proxy              # or the curl installer, see docs/install.md
 cui-proxy init                                      # writes ~/.config/cui-proxy/{config.yaml,hosts.txt}
 $EDITOR ~/.config/cui-proxy/hosts.txt               # your own sensitive host names, one per line
 cui-proxy check-config -config ~/.config/cui-proxy/config.yaml
@@ -249,7 +249,7 @@ Read these before relying on it. The full list is in [docs/limitations.md](docs/
 For local file access restrictions, see [Isolate Codex to a project](docs/isolation.md),
 including the difference between workspace write protection and restricting reads.
 
-The [documentation site](https://rozdolsky33.github.io/cui-proxy/) provides a searchable
+The [documentation site](https://cnopslabs.github.io/cui-proxy/) provides a searchable
 manual with tutorials, copyable configurations, dashboard screenshots and a
 request-lifecycle walkthrough. Operator guides describe the v0.7.0 release scope. On macOS, **Open Documentation** in the menu bar opens the bundled offline manual and **Online Documentation** opens the published pages for the installed version. Dated specs, plans and spikes are
 historical records; ADR proposals include features that have not shipped.
@@ -281,7 +281,7 @@ model, verification evidence, operating requirements, and remaining limits.
 ## Support
 
 - Trying it in your own work: [join the operator trial](docs/trial.md) and tell us what goes wrong.
-- Questions, bugs, feature requests: [GitHub issues](https://github.com/rozdolsky33/cui-proxy/issues).
+- Questions, bugs, feature requests: [GitHub issues](https://github.com/cnopslabs/cui-proxy/issues).
   **Never paste real sensitive data into an issue or log excerpt**; use made-up values of the same shape.
 - Security problems (a way around the protections, a leak): report privately, see [SECURITY.md](SECURITY.md).
 - Best-effort software under the [MIT license](LICENSE), no warranty, and not an approved compliance control.

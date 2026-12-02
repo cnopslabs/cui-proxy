@@ -3,7 +3,7 @@
 There is no record of cui-proxy being reviewed by anyone outside the project.
 Earlier findings and their fixes are listed under
 [review findings addressed](assurance.md#review-findings-addressed). The
-[roadmap](https://github.com/rozdolsky33/cui-proxy/blob/main/ROADMAP.md)
+[roadmap](https://github.com/cnopslabs/cui-proxy/blob/main/ROADMAP.md)
 requires one external adversarial review before a 1.0 release.
 
 This page is for a reviewer. It states the claims to attack, where the code
@@ -72,7 +72,7 @@ does a synthetic value reveal about the original it replaces?
 [Life of a request](architecture.md) walks through the request path. The
 [protocol matrix](protocol-support.md) lists the supported request and
 response shapes. The design decisions are in the
-[ADRs](https://github.com/rozdolsky33/cui-proxy/tree/main/docs/adr).
+[ADRs](https://github.com/cnopslabs/cui-proxy/tree/main/docs/adr).
 
 ## What is already known
 
@@ -135,7 +135,7 @@ Three ways to set up a target, from least to most effort:
 ## Report a finding
 
 Report privately through
-[GitHub vulnerability reporting](https://github.com/rozdolsky33/cui-proxy/security/advisories/new).
+[GitHub vulnerability reporting](https://github.com/cnopslabs/cui-proxy/security/advisories/new).
 Do not open a public issue for a leak or a bypass.
 
 A useful report includes:

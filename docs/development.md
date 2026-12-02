@@ -26,7 +26,7 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 archives with `scripts/package.sh`, and publishes them with `checksums.txt` as
 a GitHub release. It then updates the Homebrew tap if the repository secret
 `TAP_GITHUB_TOKEN` exists (a fine-grained token with `contents: write` on
-`rozdolsky33/homebrew-tap`). Without that secret, update the tap yourself after
+`cnopslabs/homebrew-tap`). Without that secret, update the tap yourself after
 the release is published:
 
 ```sh

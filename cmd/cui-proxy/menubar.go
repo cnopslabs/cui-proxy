@@ -98,7 +98,7 @@ func menubarAppsDir(dir string) (string, error) {
 
 // menubarDocsSite is the published, versioned manual. Each release is served
 // under its tag (v0.4.0/) and the newest release under latest/.
-const menubarDocsSite = "https://rozdolsky33.github.io/cui-proxy/"
+const menubarDocsSite = "https://cnopslabs.github.io/cui-proxy/"
 
 var menubarReleaseVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$`)
 

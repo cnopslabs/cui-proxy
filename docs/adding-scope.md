@@ -18,7 +18,7 @@ The [protocol matrix](protocol-support.md) and
 ## Why scope is not growing yet
 
 Each addition is new code that decides what leaves the machine. The
-[roadmap](https://github.com/rozdolsky33/cui-proxy/blob/main/ROADMAP.md) puts
+[roadmap](https://github.com/cnopslabs/cui-proxy/blob/main/ROADMAP.md) puts
 four things ahead of any addition, because they show whether the current scope
 can be trusted:
 

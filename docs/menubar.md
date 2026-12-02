@@ -6,7 +6,7 @@ Look for the shield in the menu bar and click it:
 |---|---|
 | **Open Dashboard** | Opens the dashboard in your browser (greyed out while the proxy is not running). |
 | **Open Documentation** | Opens the bundled manual for the installed binary in your default browser, including when the proxy is stopped or there is no internet connection. |
-| **Online Documentation** | Opens the published manual for the installed version (`https://rozdolsky33.github.io/cui-proxy/v0.7.0/`) in your default browser. Needs an internet connection; a development build opens `latest/`. |
+| **Online Documentation** | Opens the published manual for the installed version (`https://cnopslabs.github.io/cui-proxy/v0.7.0/`) in your default browser. Needs an internet connection; a development build opens `latest/`. |
 | **Copy Codex command** | Puts the `codex -c ...` command for this proxy on the clipboard. |
 | **Start / Stop proxy** | Starts or stops the proxy the app runs. |
 | **Reload rules** | Re-reads the config and dictionary without a restart. |

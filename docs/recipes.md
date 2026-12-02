@@ -20,9 +20,9 @@ This creates a private new directory and does not replace your running config:
 
 ```sh
 cui_recipe_dir=$(mktemp -d "${TMPDIR:-/tmp}/cui-recipe.XXXXXX")
-curl -fsSL https://rozdolsky33.github.io/cui-proxy/examples/sanitize.yaml \
+curl -fsSL https://cnopslabs.github.io/cui-proxy/examples/sanitize.yaml \
   -o "$cui_recipe_dir/config.yaml"
-curl -fsSL https://rozdolsky33.github.io/cui-proxy/examples/hosts.txt \
+curl -fsSL https://cnopslabs.github.io/cui-proxy/examples/hosts.txt \
   -o "$cui_recipe_dir/hosts.txt"
 chmod 600 "$cui_recipe_dir/config.yaml" "$cui_recipe_dir/hosts.txt"
 cui-proxy check-config -config "$cui_recipe_dir/config.yaml"

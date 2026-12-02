@@ -1,7 +1,7 @@
 #!/bin/sh
 # cui-proxy installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/rozdolsky33/cui-proxy/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/cnopslabs/cui-proxy/main/install.sh | sh
 #
 # Downloads the release archive for this machine from GitHub, verifies its
 # sha256 against the release's checksums.txt, and installs the `cui-proxy`
@@ -18,7 +18,7 @@
 # cut short can never execute half a script.
 set -eu
 
-REPO="rozdolsky33/cui-proxy"
+REPO="cnopslabs/cui-proxy"
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'install: %s\n' "$*" >&2; exit 1; }

@@ -17,7 +17,7 @@ Any rule can also set `action: block` to refuse a request that matches it
 even under `sanitize` (for example a dictionary of names that must never
 leave). Under `strict` every rule blocks and a rule may not set
 `action: sanitize` (a verified approval may allow that in a later release; see
-[docs/adr](https://github.com/rozdolsky33/cui-proxy/tree/main/docs/adr)). `strict` needs at least one rule (with none it would
+[docs/adr](https://github.com/cnopslabs/cui-proxy/tree/main/docs/adr)). `strict` needs at least one rule (with none it would
 detect nothing). **Any blocking rule (the strict profile or an
 `action: block`) also requires `policy.on_error: block`**: the config is
 refused otherwise, because `passthrough` forwards the original request when it
@@ -72,7 +72,7 @@ The proxy enforces the same thing at runtime, whatever the config says.
 `strict` blocks more, and Codex resends the whole conversation each turn, so
 one false positive can block every later turn. Tune the rules with synthetic
 text (`cui-proxy test-rules`, the dashboard's test box) before switching.
-Why this design, and what is deferred: [ADR 0001](https://github.com/rozdolsky33/cui-proxy/blob/main/docs/adr/0001-govsec-policy-enforcement.md).
+Why this design, and what is deferred: [ADR 0001](https://github.com/cnopslabs/cui-proxy/blob/main/docs/adr/0001-govsec-policy-enforcement.md).
 
 For complete defaults, file locations and examples of mixed masking/blocking,
 see the [configuration walkthrough](configuration.md#sanitize-strict-and-overrides).

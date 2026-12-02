@@ -7,7 +7,7 @@ For v0.7.0 text-only setup, attachment blocking and known limits, follow the [te
 ### Homebrew (macOS and Linux)
 
 ```sh
-brew install rozdolsky33/tap/cui-proxy
+brew install cnopslabs/tap/cui-proxy
 ```
 
 That one command adds the tap and trusts only this formula. Upgrade with
@@ -18,15 +18,15 @@ them. If you would rather tap first and install by short name, trust the
 formula (or the whole tap) explicitly:
 
 ```sh
-brew tap rozdolsky33/tap
-brew trust --formula rozdolsky33/tap/cui-proxy    # or: brew trust rozdolsky33/tap
+brew tap cnopslabs/tap
+brew trust --formula cnopslabs/tap/cui-proxy    # or: brew trust cnopslabs/tap
 brew install cui-proxy
 ```
 
 ### curl
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/rozdolsky33/cui-proxy/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/cnopslabs/cui-proxy/main/install.sh | sh
 ```
 
 The installer downloads the release archive for your OS and CPU, **verifies
@@ -38,14 +38,14 @@ its sha256 against the release's `checksums.txt`**, and installs the single
 Prefer to read it first?
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/rozdolsky33/cui-proxy/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/cnopslabs/cui-proxy/main/install.sh -o install.sh
 less install.sh && sh install.sh
 ```
 
 ### Manual download or from source
 
 Download an archive and `checksums.txt` from the
-[releases page](https://github.com/rozdolsky33/cui-proxy/releases), check it
+[releases page](https://github.com/cnopslabs/cui-proxy/releases), check it
 with `shasum -a 256 -c --ignore-missing checksums.txt`, and put `cui-proxy` on
 your `PATH`. To build from source, see [Build](development.md#build).
 
@@ -59,8 +59,8 @@ Before removing configuration, drain all cooperating agents and preserve the vau
 ```sh
 cui-proxy menubar uninstall                               # FIRST, if you installed the macOS menu-bar app
 brew uninstall cui-proxy                                  # Homebrew
-brew untrust --formula rozdolsky33/tap/cui-proxy          # optional: drop the trust entry
-brew untap rozdolsky33/tap                                # optional: drop the tap
+brew untrust --formula cnopslabs/tap/cui-proxy          # optional: drop the trust entry
+brew untap cnopslabs/tap                                # optional: drop the tap
 rm "$(command -v cui-proxy)"                              # curl install
 rm -r ~/.config/cui-proxy                                 # config and dictionary, if you want them gone
 ```

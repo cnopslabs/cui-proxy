@@ -25,11 +25,11 @@ the same assistant, or by the same account, is not an independent review.
 
 | Thing | Where it lives | If that person is unavailable |
 |---|---|---|
-| Merging and tagging | Admin rights on `rozdolsky33/cui-proxy` | No fix or release can be published from this repository |
+| Merging and tagging | Admin rights on `cnopslabs/cui-proxy` | No fix or release can be published from this repository |
 | Private security reports | GitHub private vulnerability reporting, visible to repository admins | Reports are not read |
-| Homebrew formula | `rozdolsky33/homebrew-tap` and the `TAP_GITHUB_TOKEN` repository secret | `brew upgrade` stops offering new versions |
+| Homebrew formula | `cnopslabs/homebrew-tap` and the `TAP_GITHUB_TOKEN` repository secret | `brew upgrade` stops offering new versions |
 | Published manual | GitHub Pages on the same repository | The site stays at its last version |
-| Performance reference machine | One physical machine named in the [workload contract](https://github.com/rozdolsky33/cui-proxy/blob/main/docs/superpowers/specs/2026-11-10-daily-use-workload-contract.md) | Qualification runs cannot be repeated |
+| Performance reference machine | One physical machine named in the [workload contract](https://github.com/cnopslabs/cui-proxy/blob/main/docs/superpowers/specs/2026-11-10-daily-use-workload-contract.md) | Qualification runs cannot be repeated |
 
 The source is under the license in the repository, so anyone can fork it and
 release from the fork. Nothing above can be recovered by someone else from
@@ -57,7 +57,7 @@ a log or the dashboard, or can corrupt a restored tool call.
 | `.github/`, packaging and install scripts, `SECURITY.md` | What is built, published and installed, and these rules themselves |
 
 The same list is in
-[CODEOWNERS](https://github.com/rozdolsky33/cui-proxy/blob/main/.github/CODEOWNERS).
+[CODEOWNERS](https://github.com/cnopslabs/cui-proxy/blob/main/.github/CODEOWNERS).
 Change both together.
 
 ## The review rule
@@ -79,13 +79,13 @@ Changes to sensitive paths since this rule was written:
 
 | Date | Pull request | What it changed |
 |---|---|---|
-| 2026-11-19 | [62](https://github.com/rozdolsky33/cui-proxy/pull/62) | `internal/proxy`: response headers are sent before the first event |
-| 2026-11-19 | [67](https://github.com/rozdolsky33/cui-proxy/pull/67) | `internal/detect`: two address shapes that were not fully masked |
-| 2026-11-19 | [68](https://github.com/rozdolsky33/cui-proxy/pull/68) | `internal/adapter`: tool definitions accepted in a second place in the request |
-| 2026-11-19 | [73](https://github.com/rozdolsky33/cui-proxy/pull/73) | `internal/detect`: ordinary words after `Bearer` are no longer masked, and neither is a word-shaped token outside an `Authorization` header |
-| 2026-11-19 | [74](https://github.com/rozdolsky33/cui-proxy/pull/74) | `internal/detect`: short card-like slices inside a longer digit run are masked only with a card prefix for their length |
-| 2026-11-20 | [76](https://github.com/rozdolsky33/cui-proxy/pull/76) | `internal/detect`: the same limit for 16 and 17 digit slices |
-| 2026-11-20 | [77](https://github.com/rozdolsky33/cui-proxy/pull/77) | `internal/detect`: the same limit for 18 and 19 digit slices |
+| 2026-11-19 | [62](https://github.com/cnopslabs/cui-proxy/pull/62) | `internal/proxy`: response headers are sent before the first event |
+| 2026-11-19 | [67](https://github.com/cnopslabs/cui-proxy/pull/67) | `internal/detect`: two address shapes that were not fully masked |
+| 2026-11-19 | [68](https://github.com/cnopslabs/cui-proxy/pull/68) | `internal/adapter`: tool definitions accepted in a second place in the request |
+| 2026-11-19 | [73](https://github.com/cnopslabs/cui-proxy/pull/73) | `internal/detect`: ordinary words after `Bearer` are no longer masked, and neither is a word-shaped token outside an `Authorization` header |
+| 2026-11-19 | [74](https://github.com/cnopslabs/cui-proxy/pull/74) | `internal/detect`: short card-like slices inside a longer digit run are masked only with a card prefix for their length |
+| 2026-11-20 | [76](https://github.com/cnopslabs/cui-proxy/pull/76) | `internal/detect`: the same limit for 16 and 17 digit slices |
+| 2026-11-20 | [77](https://github.com/cnopslabs/cui-proxy/pull/77) | `internal/detect`: the same limit for 18 and 19 digit slices |
 
 Everything merged before this table was started is also unreviewed by anyone
 outside the project. The [security review guide](security-review.md) covers
@@ -196,7 +196,7 @@ release and mark the bad one as such in its notes.
 ## Handling a security report
 
 Reports arrive through GitHub private vulnerability reporting, as
-[the security policy](https://github.com/rozdolsky33/cui-proxy/blob/main/SECURITY.md)
+[the security policy](https://github.com/cnopslabs/cui-proxy/blob/main/SECURITY.md)
 describes.
 
 1. **Acknowledge** the report in its private thread. A report of a leak comes

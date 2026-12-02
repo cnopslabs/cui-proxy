@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        If a sensitive value **reached the upstream**, stop and [report it privately](https://github.com/rozdolsky33/cui-proxy/security/advisories/new) instead.
+        If a sensitive value **reached the upstream**, stop and [report it privately](https://github.com/cnopslabs/cui-proxy/security/advisories/new) instead.
         Do not disable the rule or switch to forwarding on error to work around a block.
   - type: input
     id: version

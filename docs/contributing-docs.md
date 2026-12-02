@@ -2,7 +2,7 @@
 
 The published manual is built from `docs/` with MkDocs Material. Markdown is
 reviewed in the same repository as the implementation. Changes to `main`
-automatically build and deploy to [GitHub Pages](https://rozdolsky33.github.io/cui-proxy/).
+automatically build and deploy to [GitHub Pages](https://cnopslabs.github.io/cui-proxy/).
 Pull requests build and validate the site without publishing.
 
 ## Preview locally
