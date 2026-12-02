@@ -7,7 +7,7 @@ v0.7.3 is the current patch release of v0.7.0. It changes no setting. It masks f
 Install or upgrade through Homebrew:
 
 ```sh
-brew install rozdolsky33/tap/cui-proxy
+brew install cnopslabs/tap/cui-proxy
 # For an existing Homebrew installation:
 brew update && brew upgrade cui-proxy
 cui-proxy version

@@ -444,7 +444,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .starting: return "Starting…"
         case .stopped: return "Stopped"
         case .needsSetup: return "Needs a config: choose “Create starter config…”"
-        case .binaryMissing: return "cui-proxy not found (brew install rozdolsky33/tap/cui-proxy); checking again…"
+        case .binaryMissing: return "cui-proxy not found (brew install cnopslabs/tap/cui-proxy); checking again…"
         case .failed(let why): return why
         }
     }

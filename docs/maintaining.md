@@ -27,7 +27,7 @@ the same assistant, or by the same account, is not an independent review.
 |---|---|---|
 | Merging and tagging | Admin rights on `cnopslabs/cui-proxy` | No fix or release can be published from this repository |
 | Private security reports | GitHub private vulnerability reporting, visible to repository admins | Reports are not read |
-| Homebrew formula | `rozdolsky33/homebrew-tap` and the `TAP_GITHUB_TOKEN` repository secret | `brew upgrade` stops offering new versions |
+| Homebrew formula | `cnopslabs/homebrew-tap` and the `TAP_GITHUB_TOKEN` repository secret | `brew upgrade` stops offering new versions |
 | Published manual | GitHub Pages on the same repository | The site stays at its last version |
 | Performance reference machine | One physical machine named in the [workload contract](https://github.com/cnopslabs/cui-proxy/blob/main/docs/superpowers/specs/2026-11-10-daily-use-workload-contract.md) | Qualification runs cannot be repeated |
 

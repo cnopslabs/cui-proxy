@@ -8,7 +8,7 @@ ChatGPT login. It does not change your Codex configuration permanently.
 ## 1. Install and create a configuration
 
 ```sh
-brew install rozdolsky33/tap/cui-proxy
+brew install cnopslabs/tap/cui-proxy
 cui-proxy version
 cui-proxy init
 ```

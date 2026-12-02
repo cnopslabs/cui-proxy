@@ -9,7 +9,7 @@
 # a token with contents:write on the tap (CI).
 #
 # Environment:
-#   TAP_REPO  tap repository (default rozdolsky33/homebrew-tap)
+#   TAP_REPO  tap repository (default cnopslabs/homebrew-tap)
 #   REPO      this repository (default cnopslabs/cui-proxy)
 #   DRY_RUN=1 print the formula and stop; push nothing
 set -eu
@@ -17,7 +17,7 @@ set -eu
 [ $# -eq 1 ] || { echo "usage: $0 <version>" >&2; exit 2; }
 ver=${1#v}
 repo=${REPO:-cnopslabs/cui-proxy}
-tap=${TAP_REPO:-rozdolsky33/homebrew-tap}
+tap=${TAP_REPO:-cnopslabs/homebrew-tap}
 here=$(cd "$(dirname "$0")" && pwd)
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/cui-proxy-tap.XXXXXX")

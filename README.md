@@ -49,7 +49,7 @@ dashboard. The steps below require Homebrew and Apple’s Command Line Tools.
 **1. Install**
 
 ```sh
-brew install rozdolsky33/tap/cui-proxy
+brew install cnopslabs/tap/cui-proxy
 ```
 
 **2. Create your starter config**
@@ -103,7 +103,7 @@ If the icon shows `!`, or Codex gets an error, see
 ## Quick start (terminal, Linux or no menu bar)
 
 ```sh
-brew install rozdolsky33/tap/cui-proxy              # or the curl installer, see docs/install.md
+brew install cnopslabs/tap/cui-proxy              # or the curl installer, see docs/install.md
 cui-proxy init                                      # writes ~/.config/cui-proxy/{config.yaml,hosts.txt}
 $EDITOR ~/.config/cui-proxy/hosts.txt               # your own sensitive host names, one per line
 cui-proxy check-config -config ~/.config/cui-proxy/config.yaml
