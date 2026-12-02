@@ -3,7 +3,7 @@
 cui-proxy has so far been used only by its author. The trial asks people who
 did not write it to run it in their own daily work for at least four weeks and
 to report what goes wrong. The project's
-[roadmap](https://github.com/rozdolsky33/cui-proxy/blob/main/ROADMAP.md) needs
+[roadmap](https://github.com/cnopslabs/cui-proxy/blob/main/ROADMAP.md) needs
 five such operators before a 1.0 release.
 
 Taking part costs a few minutes a week. You decide what work goes through the
@@ -32,7 +32,7 @@ proxy, and you can stop at any time.
 4. Start with one agent on work that is easy to undo. Add more only after a
    few days without surprises.
 5. Open a
-   [trial enrollment issue](https://github.com/rozdolsky33/cui-proxy/issues/new?template=trial-enrollment.yml).
+   [trial enrollment issue](https://github.com/cnopslabs/cui-proxy/issues/new?template=trial-enrollment.yml).
    The four weeks count from the start date you give there.
 
 ## Each week
@@ -52,10 +52,10 @@ A week with nothing to report is useful too. Say so.
 
 | What happened | Where to report it |
 | --- | --- |
-| A sensitive value reached the upstream, a log, the dashboard or an error message | [Private vulnerability report](https://github.com/rozdolsky33/cui-proxy/security/advisories/new). Never a public issue. |
-| A harmless value was replaced, or ordinary work was blocked | [False positive form](https://github.com/rozdolsky33/cui-proxy/issues/new?template=unwanted-match.yml) |
-| An error, a crash, a hang or a noticeable delay | [Bug form](https://github.com/rozdolsky33/cui-proxy/issues/new?template=bug.yml) |
-| Installing, upgrading, rolling back or starting failed | [Install form](https://github.com/rozdolsky33/cui-proxy/issues/new?template=install-upgrade.yml) |
+| A sensitive value reached the upstream, a log, the dashboard or an error message | [Private vulnerability report](https://github.com/cnopslabs/cui-proxy/security/advisories/new). Never a public issue. |
+| A harmless value was replaced, or ordinary work was blocked | [False positive form](https://github.com/cnopslabs/cui-proxy/issues/new?template=unwanted-match.yml) |
+| An error, a crash, a hang or a noticeable delay | [Bug form](https://github.com/cnopslabs/cui-proxy/issues/new?template=bug.yml) |
+| Installing, upgrading, rolling back or starting failed | [Install form](https://github.com/cnopslabs/cui-proxy/issues/new?template=install-upgrade.yml) |
 
 If the proxy blocks something, do not disable the rule or switch
 `policy.on_error` away from `block` to get past it. Report the block. If you

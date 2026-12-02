@@ -26,7 +26,7 @@ brew install cui-proxy
 ### curl
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/rozdolsky33/cui-proxy/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/cnopslabs/cui-proxy/main/install.sh | sh
 ```
 
 The installer downloads the release archive for your OS and CPU, **verifies
@@ -38,14 +38,14 @@ its sha256 against the release's `checksums.txt`**, and installs the single
 Prefer to read it first?
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/rozdolsky33/cui-proxy/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/cnopslabs/cui-proxy/main/install.sh -o install.sh
 less install.sh && sh install.sh
 ```
 
 ### Manual download or from source
 
 Download an archive and `checksums.txt` from the
-[releases page](https://github.com/rozdolsky33/cui-proxy/releases), check it
+[releases page](https://github.com/cnopslabs/cui-proxy/releases), check it
 with `shasum -a 256 -c --ignore-missing checksums.txt`, and put `cui-proxy` on
 your `PATH`. To build from source, see [Build](development.md#build).
 

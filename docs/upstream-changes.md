@@ -45,10 +45,10 @@ the stand-in, and once through `bin/cui-proxy`. It checks that:
 It also records what the client sent as a list of routes, header names, JSON
 key paths and `type` and `role` values, with no content. It compares that list
 with the
-[recorded baseline](https://github.com/rozdolsky33/cui-proxy/blob/main/docs/verification-results/client-shapes/baseline.json)
+[recorded baseline](https://github.com/cnopslabs/cui-proxy/blob/main/docs/verification-results/client-shapes/baseline.json)
 and fails if the client sent anything the baseline lacks.
 
-A [scheduled workflow](https://github.com/rozdolsky33/cui-proxy/blob/main/.github/workflows/client-drift.yml)
+A [scheduled workflow](https://github.com/cnopslabs/cui-proxy/blob/main/.github/workflows/client-drift.yml)
 runs the same probe every Monday against the newest published client. GitHub
 stops scheduled workflows in a repository with no activity for 60 days.
 
@@ -88,7 +88,7 @@ its release notes.
    client's requests fail through the proxy, find the refusal with
    [`cui-proxy explain`](block-diagnostics.md). If the proxy forwarded
    something it should have refused, stop and report it privately as described
-   in the [security policy](https://github.com/rozdolsky33/cui-proxy/blob/main/SECURITY.md).
+   in the [security policy](https://github.com/cnopslabs/cui-proxy/blob/main/SECURITY.md).
 2. **Write a failing test.** Reproduce the new structure in an adapter test
    with made-up values. Use key paths from the probe, not captured content.
 3. **Fix the adapter.** Accept the new structure only where the client uses it.
@@ -118,7 +118,7 @@ its release notes.
   worked.
 - **The fix.** The adapter treats tool definitions in an `additional_tools`
   item the same way as those in top-level `tools`
-  ([pull request 68](https://github.com/rozdolsky33/cui-proxy/pull/68)).
+  ([pull request 68](https://github.com/cnopslabs/cui-proxy/pull/68)).
   Attachment fields outside a tool's parameter list are still refused.
 - **Time taken.** Noticed, fixed and released in v0.7.1 on the same day.
 - **Not confirmed.** That tool servers' definitions also arrive in this item.

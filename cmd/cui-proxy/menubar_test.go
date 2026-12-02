@@ -33,7 +33,7 @@ func TestMenubarInfoPlist(t *testing.T) {
 		"<key>LSUIElement</key><true/>",
 		"<key>CFBundleShortVersionString</key><string>1.2.3</string>",
 		"<key>CUIProxyBinary</key><string>/opt/homebrew/bin/cui-proxy</string>",
-		"<key>CUIProxyOnlineDocs</key><string>https://rozdolsky33.github.io/cui-proxy/v1.2.3/</string>",
+		"<key>CUIProxyOnlineDocs</key><string>https://cnopslabs.github.io/cui-proxy/v1.2.3/</string>",
 		// XML metacharacters in paths must be escaped, not break the plist.
 		"<key>CUIProxyConfig</key><string>/Users/a&amp;b/&lt;x&gt;/config.yaml</string>",
 	} {
@@ -44,7 +44,7 @@ func TestMenubarInfoPlist(t *testing.T) {
 }
 
 func TestMenubarOnlineDocsURL(t *testing.T) {
-	const site = "https://rozdolsky33.github.io/cui-proxy/"
+	const site = "https://cnopslabs.github.io/cui-proxy/"
 	for ver, want := range map[string]string{
 		"v1.2.3":       site + "v1.2.3/",
 		"v0.5.0-rc.1":  site + "v0.5.0-rc.1/",
@@ -121,7 +121,7 @@ func TestMenubarInstallStatusUninstall(t *testing.T) {
 	}
 
 	// The online manual for this build (a dev build opens the latest release).
-	if !strings.Contains(string(o), "online_documentation_url=https://rozdolsky33.github.io/cui-proxy/latest/\n") {
+	if !strings.Contains(string(o), "online_documentation_url=https://cnopslabs.github.io/cui-proxy/latest/\n") {
 		t.Errorf("--check did not report the online manual:\n%s", o)
 	}
 

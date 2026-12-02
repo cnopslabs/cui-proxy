@@ -3,7 +3,7 @@
 A blocked request is answered with an OpenAI-style JSON error whose `code`
 is the block reason (`route`, `body_too_large`, `compressed`, `header`,
 `policy`, `sanitize`, `unrestorable`, `bad_request`, `client`, `audit`, `internal`; `audit` is HTTP 503 and means
-the decision log could not be written, see [Decision log](https://github.com/rozdolsky33/cui-proxy/blob/main/README.md#decision-log)). When the body or structured metadata could
+the decision log could not be written, see [Decision log](https://github.com/cnopslabs/cui-proxy/blob/main/README.md#decision-log)). When the body or structured metadata could
 not be sanitized, the message also names a kind and, when one span caused
 it, the detector rule (a name from your config, never a value):
 

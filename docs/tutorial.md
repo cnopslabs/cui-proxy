@@ -15,9 +15,9 @@ terminal, run:
 
 ```sh
 cui_demo_dir=$(mktemp -d "${TMPDIR:-/tmp}/cui-tutorial.XXXXXX")
-curl -fsSL https://rozdolsky33.github.io/cui-proxy/examples/tutorial.yaml \
+curl -fsSL https://cnopslabs.github.io/cui-proxy/examples/tutorial.yaml \
   -o "$cui_demo_dir/config.yaml"
-curl -fsSL https://rozdolsky33.github.io/cui-proxy/examples/hosts.txt \
+curl -fsSL https://cnopslabs.github.io/cui-proxy/examples/hosts.txt \
   -o "$cui_demo_dir/hosts.txt"
 chmod 600 "$cui_demo_dir/config.yaml" "$cui_demo_dir/hosts.txt"
 printf 'Tutorial directory: %s\n' "$cui_demo_dir"

@@ -10,7 +10,7 @@ set -eu
 [ $# -eq 2 ] || { echo "usage: $0 <version> <checksums.txt>" >&2; exit 2; }
 ver=${1#v}
 checks=$2
-repo=${REPO:-rozdolsky33/cui-proxy}
+repo=${REPO:-cnopslabs/cui-proxy}
 [ -r "$checks" ] || { echo "make-formula: cannot read $checks" >&2; exit 2; }
 
 sum() {

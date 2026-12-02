@@ -18,7 +18,7 @@ Confirm the installed version is `v0.7.3`. If an older proxy process is still ru
 Alternatively, download the pinned installer, inspect it, and install into a separate directory so the current installation remains available:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/rozdolsky33/cui-proxy/v0.7.3/install.sh -o cui-proxy-trial-install.sh
+curl -fsSL https://raw.githubusercontent.com/cnopslabs/cui-proxy/v0.7.3/install.sh -o cui-proxy-trial-install.sh
 CUI_PROXY_VERSION=v0.7.3 INSTALL_DIR="$HOME/.local/cui-proxy-trial" sh cui-proxy-trial-install.sh
 "$HOME/.local/cui-proxy-trial/cui-proxy" version
 ```

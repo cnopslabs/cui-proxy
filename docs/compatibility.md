@@ -126,5 +126,5 @@ When a release changes the record format:
   weeks between them, so that each one is in use long enough for problems to
   be reported before the next arrives.
 
-The [roadmap](https://github.com/rozdolsky33/cui-proxy/blob/main/ROADMAP.md)
+The [roadmap](https://github.com/cnopslabs/cui-proxy/blob/main/ROADMAP.md)
 requires this policy to hold across two consecutive releases before 1.0.
