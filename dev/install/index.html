@@ -2093,15 +2093,15 @@
 <p>For v0.7.0 text-only setup, attachment blocking and known limits, follow the <a href="../early-trial/">text-only guide</a>. This release is available through the stable installation commands below.</p>
 <h2 id="install-all-options">Install (all options)<a class="headerlink" href="#install-all-options" title="Permanent link">&para;</a></h2>
 <h3 id="homebrew-macos-and-linux">Homebrew (macOS and Linux)<a class="headerlink" href="#homebrew-macos-and-linux" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>brew<span class="w"> </span>install<span class="w"> </span>rozdolsky33/tap/cui-proxy
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>brew<span class="w"> </span>install<span class="w"> </span>cnopslabs/tap/cui-proxy
 </code></pre></div>
 <p>That one command adds the tap and trusts only this formula. Upgrade with
 <code>brew update &amp;&amp; brew upgrade cui-proxy</code>.</p>
 <p>Homebrew 6+ refuses to load formulae from a non-official tap until you trust
 them. If you would rather tap first and install by short name, trust the
 formula (or the whole tap) explicitly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>brew<span class="w"> </span>tap<span class="w"> </span>rozdolsky33/tap
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>brew<span class="w"> </span>trust<span class="w"> </span>--formula<span class="w"> </span>rozdolsky33/tap/cui-proxy<span class="w">    </span><span class="c1"># or: brew trust rozdolsky33/tap</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>brew<span class="w"> </span>tap<span class="w"> </span>cnopslabs/tap
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>brew<span class="w"> </span>trust<span class="w"> </span>--formula<span class="w"> </span>cnopslabs/tap/cui-proxy<span class="w">    </span><span class="c1"># or: brew trust cnopslabs/tap</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>brew<span class="w"> </span>install<span class="w"> </span>cui-proxy
 </code></pre></div>
 <h3 id="curl">curl<a class="headerlink" href="#curl" title="Permanent link">&para;</a></h3>
@@ -2127,8 +2127,8 @@ your <code>PATH</code>. To build from source, see <a href="../development/#build
 <p>Before removing configuration, drain all cooperating agents and preserve the vault and key if any conversation may resume. Deleting mapping state can make old histories unsafe to restore; intentionally retire those histories before deleting their state. See <a href="../release-readiness/">release and rollback guidance</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>cui-proxy<span class="w"> </span>menubar<span class="w"> </span>uninstall<span class="w">                               </span><span class="c1"># FIRST, if you installed the macOS menu-bar app</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>brew<span class="w"> </span>uninstall<span class="w"> </span>cui-proxy<span class="w">                                  </span><span class="c1"># Homebrew</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>brew<span class="w"> </span>untrust<span class="w"> </span>--formula<span class="w"> </span>rozdolsky33/tap/cui-proxy<span class="w">          </span><span class="c1"># optional: drop the trust entry</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>brew<span class="w"> </span>untap<span class="w"> </span>rozdolsky33/tap<span class="w">                                </span><span class="c1"># optional: drop the tap</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>brew<span class="w"> </span>untrust<span class="w"> </span>--formula<span class="w"> </span>cnopslabs/tap/cui-proxy<span class="w">          </span><span class="c1"># optional: drop the trust entry</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>brew<span class="w"> </span>untap<span class="w"> </span>cnopslabs/tap<span class="w">                                </span><span class="c1"># optional: drop the tap</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>rm<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>cui-proxy<span class="k">)</span><span class="s2">"</span><span class="w">                              </span><span class="c1"># curl install</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>rm<span class="w"> </span>-r<span class="w"> </span>~/.config/cui-proxy<span class="w">                                 </span><span class="c1"># config and dictionary, if you want them gone</span>
 </code></pre></div>
