@@ -44,11 +44,12 @@ const (
 // only value is "block", stated so the behavior is a visible, documented
 // setting.
 type Policy struct {
-	OnError      string `yaml:"on_error"`
-	MaxBodyBytes int64  `yaml:"max_body_bytes"`
-	Profile      string `yaml:"profile"`
-	Unsupported  string `yaml:"unsupported"`
-	Attachments  string `yaml:"attachments"`
+	OnError      string        `yaml:"on_error"`
+	MaxBodyBytes int64         `yaml:"max_body_bytes"`
+	Profile      string        `yaml:"profile"`
+	Unsupported  string        `yaml:"unsupported"`
+	Attachments  string        `yaml:"attachments"`
+	RequestGuard *RequestGuard `yaml:"request_guard,omitempty"`
 }
 
 // EffectiveAction is what a detection by r does under profile: the rule's own
@@ -272,6 +273,14 @@ func (c *Config) ValidateWith(known func(class string) bool) error {
 	}
 	if c.Policy.OnError != "block" && c.Policy.OnError != "passthrough" {
 		return fmt.Errorf("config: policy.on_error %q must be block or passthrough", c.Policy.OnError)
+	}
+	if g := c.Policy.RequestGuard; g != nil {
+		if c.Policy.OnError != "block" {
+			return errors.New("config: policy.request_guard requires policy.on_error block")
+		}
+		if err := g.validate(); err != nil {
+			return err
+		}
 	}
 	if c.Policy.MaxBodyBytes < 0 {
 		return errors.New("config: policy.max_body_bytes must not be negative")

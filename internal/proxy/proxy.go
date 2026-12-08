@@ -90,6 +90,8 @@ const (
 	reasonUnrestorable = "unrestorable"
 	reasonBadRequest   = "bad_request"
 	reasonInternal     = "internal"
+	reasonScreenBlock  = "classifier_rejected"
+	reasonScreenError  = "classifier_unavailable"
 	// reasonPolicy: a rule whose effective action is block (the strict
 	// profile, or action: block) matched. It is a decision, not a failure, so
 	// policy.on_error: passthrough never forwards it.
@@ -132,9 +134,13 @@ var blockStatus = map[string]int{
 	reasonHeader:        http.StatusUnprocessableEntity,
 	reasonStreamRewrite: http.StatusBadGateway,
 	reasonAudit:         http.StatusServiceUnavailable,
+	reasonScreenBlock:   http.StatusUnprocessableEntity,
+	reasonScreenError:   http.StatusServiceUnavailable,
 }
 
 var blockMessage = map[string]string{
+	reasonScreenBlock:   "request rejected by the local classifier",
+	reasonScreenError:   "the local classifier did not return a valid verdict",
 	reasonClient:        "browser requests or non-local host names are not allowed",
 	reasonOverload:      "proxy capacity is busy; retry with bounded backoff",
 	reasonVault:         "mappings could not be persisted; retry after storage recovers",
@@ -382,10 +388,12 @@ func (h *handler) serve(x *exchange, w http.ResponseWriter, r *http.Request) boo
 	if encoded(r.Header) {
 		return h.block(x, reasonCompressed)
 	}
-	limit := cfg.Policy.MaxBodyBytes
-	if limit <= 0 {
-		limit = defaultMaxBody
+	guard := cfg.Policy.RequestGuard
+	if guard != nil && route.Kind == adapter.KindSanitize &&
+		(!guardedContentType(r.Header) || r.URL.RawQuery != "" || r.URL.ForceQuery) {
+		return h.block(x, reasonBadRequest)
 	}
+	limit := maxBodyBytes(cfg)
 	if r.ContentLength > limit {
 		return h.block(x, reasonTooLarge)
 	}
@@ -457,11 +465,21 @@ func (h *handler) serve(x *exchange, w http.ResponseWriter, r *http.Request) boo
 			// Counted and logged by forward, once the decision is recorded.
 			x.passthrough = &passthroughFwd{reason, d}
 			x.entry.Rules = map[string]int{"passthrough:" + reason: 1}
-			out = body
+			out.Body = body
 		} else if len(x.entry.Rules) > 0 {
 			x.decision, x.counts = decisionlog.Sanitized, x.entry.Rules
 		}
-		body = out
+		if guard != nil {
+			var reason string
+			func() {
+				defer x.trace.Measure(observe.Classifier)()
+				reason = screen(r.Context(), guard.WithDefaults(), out)
+			}()
+			if reason != "" {
+				return h.block(x, reason)
+			}
+		}
+		body = out.Body
 	default:
 		return h.block(x, reasonInternal)
 	}
@@ -507,17 +525,34 @@ func (c *collector) Record(e transform.Event) {
 // and the audit entry only when the whole request sanitized, so a blocked
 // request counts no replacements. On failure it returns a reason code and
 // the value-free diagnosis.
-func (h *handler) sanitize(ctx context.Context, x *exchange, san *transform.Sanitizer, body []byte) ([]byte, string, diag) {
+func maxBodyBytes(cfg *config.Config) int64 {
+	if cfg.Policy.MaxBodyBytes <= 0 {
+		return defaultMaxBody
+	}
+	return cfg.Policy.MaxBodyBytes
+}
+
+func (h *handler) sanitize(ctx context.Context, x *exchange, san *transform.Sanitizer, body []byte) (adapter.GuardedRequest, string, diag) {
 	c := &collector{}
 	t0 := time.Now()
 	endBody := x.trace.Body()
 	defer endBody()
-	var out []byte
+	var out adapter.GuardedRequest
 	var err error
-	if a, ok := h.d.Adapter.(adapter.PolicySanitizer); ok && x.cfg.Policy.Attachments == "extract_text" {
-		out, err = a.SanitizeRequestWithPolicy(ctx, body, san.WithSink(c), x.cfg.Policy.Attachments)
+	if guard := x.cfg.Policy.RequestGuard; guard != nil {
+		a, ok := h.d.Adapter.(adapter.GuardedSanitizer)
+		if !ok {
+			return out, reasonSanitize, diag{kind: kindBadBody}
+		}
+		g := guard.WithDefaults()
+		out, err = a.SanitizeGuardedRequest(ctx, body, san.WithSink(c), adapter.GuardOptions{
+			Instructions: g.Instructions, Attachments: x.cfg.Policy.Attachments, MaxTextBytes: g.MaxTextBytes,
+			MaxItems: g.MaxItems, MaxOutputTokens: g.MaxOutputTokens, MaxBodyBytes: maxBodyBytes(x.cfg),
+		})
+	} else if a, ok := h.d.Adapter.(adapter.PolicySanitizer); ok && x.cfg.Policy.Attachments == "extract_text" {
+		out.Body, err = a.SanitizeRequestWithPolicy(ctx, body, san.WithSink(c), x.cfg.Policy.Attachments)
 	} else {
-		out, err = h.d.Adapter.SanitizeRequest(body, san.WithSink(c))
+		out.Body, err = h.d.Adapter.SanitizeRequest(body, san.WithSink(c))
 	}
 	x.overhead += time.Since(t0)
 	x.observe = true
@@ -525,13 +560,13 @@ func (h *handler) sanitize(ctx context.Context, x *exchange, san *transform.Sani
 		d := diagnose(err)
 		switch d.kind {
 		case kindRuleMatch:
-			return nil, reasonPolicy, d
+			return adapter.GuardedRequest{}, reasonPolicy, d
 		case kindUnrestorable:
-			return nil, reasonUnrestorable, d
+			return adapter.GuardedRequest{}, reasonUnrestorable, d
 		}
-		return nil, reasonSanitize, d
+		return adapter.GuardedRequest{}, reasonSanitize, d
 	}
-	if x.passthrough == nil && !bytes.Equal(out, body) {
+	if x.passthrough == nil && !bytes.Equal(out.Body, body) {
 		x.decision = decisionlog.Sanitized
 	}
 	x.events = append(x.events, c.evs...)
@@ -545,7 +580,7 @@ func (h *handler) sanitize(ctx context.Context, x *exchange, san *transform.Sani
 // scanned), and never for content the proxy cannot inspect (policy.unsupported
 // is always block). Only a failure of the sanitizer itself qualifies.
 func passthroughEligible(cfg *config.Config, san *transform.Sanitizer, reason string, d diag) bool {
-	if cfg.Policy.Attachments == "extract_text" || cfg.Policy.OnError != "passthrough" || reason == reasonPolicy || san.HasBlockingRules() {
+	if cfg.Policy.RequestGuard != nil || cfg.Policy.Attachments == "extract_text" || cfg.Policy.OnError != "passthrough" || reason == reasonPolicy || san.HasBlockingRules() {
 		return false
 	}
 	switch d.kind {
