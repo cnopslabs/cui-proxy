@@ -1,5 +1,5 @@
-// Package detect finds sensitive values in text using regex, dictionary and
-// builtin detectors, and resolves overlapping matches.
+// Package detect finds sensitive values in text using regex, dictionary,
+// builtin and contextual CUI detectors, and resolves overlapping matches.
 package detect
 
 import (
@@ -65,6 +65,8 @@ func BuildForProfile(rules []config.Rule, baseDir, profile string) ([]Detector, 
 	for _, r := range rules {
 		first := len(out)
 		switch r.Type {
+		case "cui":
+			out = append(out, cuiDetector{name: r.Name})
 		case "builtin":
 			out = append(out, builtinSet(r.Name+".")...)
 		case "regex":

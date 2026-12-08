@@ -61,7 +61,8 @@ a nonempty string `call_id` and no duplicate fields. The same `input_image`
 formats and detail values listed above apply. Each image becomes an
 `input_text` part; surrounding text, output order and call identity are
 preserved. Extracted tool text follows the same sanitization and blocking
-rules as user attachments. All attachments share the request's extraction
+rules as user attachments. This includes the [suspected CUI checker](policy.md#suspected-cui-checker)
+when enabled. All attachments share the request's extraction
 budgets. This supports tools returning screenshots without forwarding the
 screenshots themselves.
 

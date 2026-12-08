@@ -281,8 +281,8 @@ Increasing `max_body_bytes` does not increase those limits.
 | Field | Applies to | Meaning |
 |---|---|---|
 | `name` | All, required | Unique rule name; recorded in diagnostics, so use category names rather than secrets |
-| `type` | All, required | `builtin`, `dictionary`, `regex` |
-| `action` | All | Omitted follows profile; `sanitize` or `block`; cannot weaken strict |
+| `type` | All, required | `builtin`, `dictionary`, `regex`, `cui` |
+| `action` | All | Omitted follows profile for manual and built-in rules. The `cui` type always blocks |
 | `pattern` | Regex, required | Go regexp syntax; whole match is masked, not just capture group 1; no lookaround/backreferences |
 | `validate` | Regex, optional | `ipv4`, `ssn`, `luhn`, or `ocid`; rejects invalid candidates; omitted means no extra validator |
 | `file` | Dictionary, required | Dictionary filename, relative to YAML directory or absolute |
@@ -293,6 +293,9 @@ Built-in rules choose their own patterns and classes; `pattern`, `validate`,
 OCIDs, IPv4/IPv6/CIDR, address-plus-port tokens, emails, SSNs, card numbers,
 bearer tokens, JWTs and private-key blocks. It does not detect arbitrary
 usernames, repository paths or hostnames without suitable custom rules.
+
+The [suspected CUI checker](policy.md#suspected-cui-checker) uses `name` and
+`type: cui`. You can include `action: block` explicitly.
 
 Dictionary files use one literal per line, ignore blank lines and lines
 starting with `#`, and match case-insensitively at alphanumeric boundaries.
