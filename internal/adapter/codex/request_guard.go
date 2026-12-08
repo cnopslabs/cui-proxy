@@ -12,12 +12,11 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"cui-proxy/internal/adapter"
-	"cui-proxy/internal/attachment"
 	"cui-proxy/internal/detect"
 	"cui-proxy/internal/transform"
 )
 
-func (a *Adapter) SanitizeGuardedRequest(ctx context.Context, body []byte, s *transform.Sanitizer, opts adapter.GuardOptions) (adapter.GuardedRequest, error) {
+func (*Adapter) SanitizeGuardedRequest(ctx context.Context, body []byte, s *transform.Sanitizer, opts adapter.GuardOptions) (adapter.GuardedRequest, error) {
 	var out adapter.GuardedRequest
 	if !utf8.Valid(body) || !json.Valid(body) || int64(len(body)) > opts.MaxBodyBytes {
 		return out, ErrBadBody
@@ -46,7 +45,8 @@ func (a *Adapter) SanitizeGuardedRequest(ctx context.Context, body []byte, s *tr
 	}
 	tokenLimit := []byte(strconv.Itoa(limit))
 	root.setGuardMember("max_output_tokens", &node{kind: '0', raw: tokenLimit, str: string(tokenLimit)})
-	if err := a.walkGuarded(ctx, root, s, opts.Attachments); err != nil {
+	w := reqWalker{s: s, guarded: true}
+	if err := w.walkRequest(ctx, root, opts.Attachments); err != nil {
 		return out, err
 	}
 	if err := checkGuardShape(root, opts, true); err != nil {
@@ -74,15 +74,6 @@ func (a *Adapter) SanitizeGuardedRequest(ctx context.Context, body []byte, s *tr
 	return out, nil
 }
 
-func (*Adapter) walkGuarded(ctx context.Context, root *node, s *transform.Sanitizer, mode string) error {
-	w := reqWalker{s: s, guarded: true}
-	if mode == "extract_text" {
-		w.extract = attachment.New(ctx)
-		defer w.extract.Close()
-	}
-	return w.walk(root, scope{pos: posTop})
-}
-
 // guardText checks both forms before deciding which representation to use.
 // A detection introduced or removed by normalization cannot safely be
 // rewritten at original offsets in a field that must preserve its bytes.
@@ -94,20 +85,27 @@ func (w reqWalker) guardText(text string, preserve bool) (string, error) {
 	if normalized == text {
 		return w.text(text)
 	}
-	if err := w.checkBlocked(text); err != nil {
-		return "", err
+	original := w.s.ScanText(text)
+	if err := original.Blocked(); err != nil {
+		return "", fmt.Errorf("codex: sanitize request: %w", err)
 	}
-	if err := w.checkBlocked(normalized); err != nil {
-		return "", err
+	canonical := w.s.ScanText(normalized)
+	if err := canonical.Blocked(); err != nil {
+		return "", fmt.Errorf("codex: sanitize request: %w", err)
 	}
-	originalHits, normalizedHits := w.s.Detect(text), w.s.Detect(normalized)
+	originalHits, normalizedHits := original.Detections(), canonical.Detections()
 	if !sameGuardHits(text, normalized, originalHits, normalizedHits) && (preserve || len(originalHits) > 0) {
 		return "", fmt.Errorf("%w: sensitive text changed under normalization", ErrBadBody)
 	}
+	selected := canonical
 	if preserve {
-		return w.text(text)
+		selected = original
 	}
-	return w.text(normalized)
+	out, err := selected.Rewrite()
+	if err != nil {
+		return "", fmt.Errorf("codex: sanitize request: %w", err)
+	}
+	return out, nil
 }
 
 func sameGuardHits(a, b string, x, y []detect.Span) bool {
@@ -374,16 +372,22 @@ func normalizeGuardView(n *node, depth int) (bool, error) {
 }
 
 func (w reqWalker) checkOpaqueText(text string) error {
-	if err := w.checkBlocked(text); err != nil || !w.guarded {
-		return err
+	if !w.guarded {
+		return w.checkBlocked(text)
+	}
+	original := w.s.ScanText(text)
+	if err := original.Blocked(); err != nil {
+		return fmt.Errorf("codex: sanitize request: %w", err)
 	}
 	normalized := norm.NFC.String(text)
+	canonical := original
 	if normalized != text {
-		if err := w.checkBlocked(normalized); err != nil {
-			return err
+		canonical = w.s.ScanText(normalized)
+		if err := canonical.Blocked(); err != nil {
+			return fmt.Errorf("codex: sanitize request: %w", err)
 		}
 	}
-	if len(w.s.Detect(text)) > 0 || normalized != text && len(w.s.Detect(normalized)) > 0 {
+	if len(original.Detections()) > 0 || normalized != text && len(canonical.Detections()) > 0 {
 		return fmt.Errorf("%w: identifier cannot be safely rewritten", ErrBadBody)
 	}
 	return nil

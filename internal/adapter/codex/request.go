@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -174,10 +175,10 @@ var binaryTypes = []string{"image", "file", "audio"}
 // as JSON. Untouched values keep their original bytes; a body with nothing to
 // replace is returned as is. On error the result is nil.
 func sanitizeRequest(body []byte, s *transform.Sanitizer) ([]byte, error) {
-	return sanitizeWithExtractor(body, s, nil)
+	return sanitizeWithPolicy(context.Background(), body, s, "")
 }
 
-func sanitizeWithExtractor(body []byte, s *transform.Sanitizer, e *attachment.Extractor) ([]byte, error) {
+func sanitizeWithPolicy(ctx context.Context, body []byte, s *transform.Sanitizer, mode string) ([]byte, error) {
 	if first(body) != '{' || !utf8.Valid(body) || !json.Valid(body) {
 		return nil, fmt.Errorf("%w: not a JSON object", ErrBadBody)
 	}
@@ -185,8 +186,8 @@ func sanitizeWithExtractor(body []byte, s *transform.Sanitizer, e *attachment.Ex
 	if err != nil {
 		return nil, err
 	}
-	w := reqWalker{s: s, extract: e}
-	if err := w.walk(root, scope{pos: posTop}); err != nil {
+	w := reqWalker{s: s}
+	if err := w.walkRequest(ctx, root, mode); err != nil {
 		return nil, err
 	}
 	if !root.dirty {

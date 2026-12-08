@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"cui-proxy/internal/adapter"
@@ -147,4 +148,44 @@ func TestGuardedRequestNormalizesStructuredKeysForScreening(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestGuardTextScansEachUnicodeFormOnce(t *testing.T) {
+	for _, preserve := range []bool{false, true} {
+		const input = "Cafe\u0301 sample-label"
+		const canonical = "Café sample-label"
+		v := vault.New(nil)
+		d := &countedGuardDetector{calls: make(map[string]int)}
+		rules, err := detect.Build([]config.Rule{{
+			Name: "block", Type: "regex", Pattern: "never-matches", Synth: "secret", Action: config.ActionBlock,
+		}}, "")
+		if err != nil {
+			t.Fatal("cannot build blocking rule")
+		}
+		w := reqWalker{s: transform.NewSanitizer(append(rules, d), v, nil), guarded: true}
+		out, err := w.guardText(input, preserve)
+		want := canonical
+		if preserve {
+			want = input
+		}
+		if err != nil || strings.Contains(out, "sample-label") || transform.NewRestorer(v).Text(out) != want {
+			t.Fatalf("sanitization or restoration failed (preserve=%v)", preserve)
+		}
+		if d.calls[input] != 1 || d.calls[canonical] != 1 {
+			t.Fatalf("scans of original and normalized forms = %d and %d, want 1 and 1", d.calls[input], d.calls[canonical])
+		}
+	}
+}
+
+type countedGuardDetector struct{ calls map[string]int }
+
+func (*countedGuardDetector) Name() string  { return "counted" }
+func (*countedGuardDetector) Class() string { return "secret" }
+func (d *countedGuardDetector) Find(text string) []detect.Span {
+	d.calls[text]++
+	const label = "sample-label"
+	if start := strings.Index(text, label); start >= 0 {
+		return []detect.Span{{Start: start, End: start + len(label), Rule: d.Name(), Class: d.Class()}}
+	}
+	return nil
 }

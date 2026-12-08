@@ -160,18 +160,46 @@ func (s *Sanitizer) passSynthetic(t string) bool {
 	return s.v.IsSynthetic(t) && !synth.UsesOverflowAddress(t)
 }
 
+// TextScan binds detector results to the text and sanitizer that produced them.
+// Vault membership is checked at use time so a scan does not freeze mappings.
+type TextScan struct {
+	s     *Sanitizer
+	in    string
+	spans []detect.Span
+}
+
+// ScanText runs the detectors once for callers that need several policy checks.
+func (s *Sanitizer) ScanText(in string) TextScan {
+	return TextScan{s: s, in: in, spans: detect.Scan(s.ds, in)}
+}
+
+// Blocked returns the matching policy error, if any.
+func (scan TextScan) Blocked() error {
+	return scan.s.blockedSpan(scan.spans, scan.in)
+}
+
+// Detections returns the matches that are not already vault synthetics.
+func (scan TextScan) Detections() []detect.Span {
+	var out []detect.Span
+	for _, sp := range scan.spans {
+		if !scan.s.passSynthetic(scan.in[sp.Start:sp.End]) {
+			out = append(out, sp)
+		}
+	}
+	return out
+}
+
+// Rewrite applies policy and reversible sanitization to the scanned text.
+func (scan TextScan) Rewrite() (string, error) {
+	return scan.s.rewriteText(scan.in, scan.spans)
+}
+
 // Detect returns the detected spans of in whose text is not already a vault
 // synthetic (overflow-range synthetics are reported). It neither replaces nor
 // records anything; use it to check text that must be blocked rather than
 // rewritten (e.g. request headers).
 func (s *Sanitizer) Detect(in string) []detect.Span {
-	var out []detect.Span
-	for _, sp := range detect.Scan(s.ds, in) {
-		if !s.passSynthetic(in[sp.Start:sp.End]) {
-			out = append(out, sp)
-		}
-	}
-	return out
+	return s.ScanText(in).Detections()
 }
 
 // Text returns in with every detected value replaced by its synthetic, or,
@@ -192,7 +220,10 @@ func (s *Sanitizer) Detect(in string) []detect.Span {
 // return ErrUnrestorable. The result is deterministic: the same text against
 // the same vault downgrades the same spans.
 func (s *Sanitizer) Text(in string) (string, error) {
-	spans := detect.Scan(s.ds, in)
+	return s.ScanText(in).Rewrite()
+}
+
+func (s *Sanitizer) rewriteText(in string, spans []detect.Span) (string, error) {
 	if len(spans) == 0 {
 		return in, nil
 	}
