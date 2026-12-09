@@ -49,7 +49,7 @@ ID with `cui-proxy explain` to inspect the recorded decision.
 ## Attachment-specific details
 
 Attachments default to `policy.attachments: block`. With
-`policy.attachments: extract_text`, supported inline PDFs and PNG/JPEG images
+`policy.attachments: extract_text`, supported inline PDFs, Word and Excel documents, and PNG/JPEG images
 are converted locally, then sanitized; original attachment bytes are never
 forwarded. See [Attachment inspection](attachments.md) for tools and limits.
 

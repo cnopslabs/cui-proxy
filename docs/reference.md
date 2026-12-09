@@ -51,7 +51,7 @@ bound. `localhost` is accepted. Do not point Codex at the dashboard port; see
 | --- | --- | --- | --- |
 | `policy.profile` | `sanitize` | `sanitize` masks detections; `strict` blocks them. Rule actions may strengthen sanitize, but cannot weaken strict. | Reload |
 | `policy.on_error` | `block` | `block` or `passthrough`. Passthrough can forward the original body on eligible sanitizer failures and is invalid with strict or any explicit blocking rule. It does not permit unsupported content or override policy matches. | Reload |
-| `policy.attachments` | `block` | `block` or `extract_text`. From v0.4.0: supported inline PDF/PNG/JPEG becomes locally extracted text before scanning; original files never forwarded. All body failures block in extraction mode. See [attachments](attachments.md). | Reload |
+| `policy.attachments` | `block` | `block` or `extract_text`. Supported inline PDFs, Word and Excel documents, and PNG/JPEG images become locally extracted text before scanning. All body failures block in extraction mode. See [attachments](attachments.md). | Reload |
 | `policy.unsupported` | `block` | Only `block` is accepted. Unsupported content is refused. | Fixed behavior |
 | `policy.max_body_bytes` | `20971520` (20 MiB) | Maximum request body bytes. Negative is invalid; zero takes the default, not unlimited. | Reload |
 

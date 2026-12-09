@@ -61,7 +61,7 @@ The proxy enforces the same thing at runtime, whatever the config says.
   oversized, too deeply nested or unparseable bodies) is always refused,
   **even under `policy.on_error: passthrough`**.
 - Attachments default to `policy.attachments: block`. The
-  `extract_text` mode replaces supported inline PDFs and PNG/JPEG images with
+  `extract_text` mode replaces supported inline PDFs, Word and Excel documents, and PNG/JPEG images with
   locally extracted text before applying these same rules. Original files never
   go upstream. All body-processing failures in this mode block even if
   `on_error: passthrough` is set. See [attachment inspection](attachments.md).
@@ -93,7 +93,7 @@ The checker uses local heuristics. It looks for explicit banners such as `CUI` o
 portion marks, phrases such as “covered defense information,” and
 combinations such as defense-contract context and engineering drawings
 within the same text field or extracted document. For supported inline
-PDFs and PNG/JPEG images, set `policy.attachments: extract_text` to
+PDFs, Word and Excel documents, and PNG/JPEG images, set `policy.attachments: extract_text` to
 inspect the extracted text. [Attachment inspection](attachments.md) lists
 the supported formats and dependencies.
 

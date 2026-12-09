@@ -151,7 +151,7 @@ func runPolicyCheck(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout, "  - Content the proxy cannot inspect is refused, even under on_error: passthrough: unsupported attachments, compressed bodies, unknown routes, oversized, too deeply nested or unparseable bodies.")
 	if cfg.Policy.Attachments == "extract_text" {
-		fmt.Fprintln(stdout, "  - Inline PDFs and PNG/JPEG images are replaced with locally extracted text, then scanned. Original files are never forwarded; conversion mode disables on_error passthrough for body failures.")
+		fmt.Fprintln(stdout, "  - Supported inline PDFs, Word and Excel documents, and PNG/JPEG images are replaced with locally extracted text, then scanned. Original files are never forwarded; conversion mode disables on_error passthrough for body failures.")
 	} else {
 		fmt.Fprintln(stdout, "  - Attachments are blocked by default; opt in with policy.attachments: extract_text.")
 	}

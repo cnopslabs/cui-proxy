@@ -337,7 +337,7 @@ use `function_call_output` items. The guard accepts inline `function_call`
 items and local `function` definitions. It supplies `stream: true` when omitted.
 Other supported top-level fields are `model`, `store`, `tools`, string
 `tool_choice`, and `parallel_tool_calls`. Use the existing
-`attachments: extract_text` policy for supported inline PDF and image data.
+`attachments: extract_text` policy for supported inline PDF, Word, Excel, and image data.
 Client-supplied privileged roles, provider-side history, opaque context,
 provider-hosted tools, and unknown fields are refused. This contract requires
 clients that send all the context as supported input items.

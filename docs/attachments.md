@@ -49,8 +49,16 @@ with the original image or document layout.
 
 Direct content parts of unambiguous Responses API **user messages** support:
 
-- `input_file` with `file_data: "data:application/pdf;base64,..."` and optional
-  string `filename`.
+- `input_file` with an optional string `filename` and inline `file_data` in the
+  form `data:<media-type>;base64,...` for these formats:
+
+  | Format | Media type |
+  | --- | --- |
+  | PDF | `application/pdf` |
+  | Word (.doc) | `application/msword` |
+  | Word (.docx) | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` |
+  | Excel (.xls) | `application/vnd.ms-excel` |
+  | Excel (.xlsx) | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
 - `input_image` with `image_url: "data:image/png;base64,..."` or
   `"data:image/jpeg;base64,..."` and optional `detail: auto|low|high`.
 
@@ -66,7 +74,7 @@ when enabled. All attachments share the request's extraction
 budgets. This supports tools returning screenshots without forwarding the
 screenshots themselves.
 
-Tool-result PDFs, computer-use output items, images nested in arbitrary
+File attachments in tool results, computer-use output items, images nested in arbitrary
 objects, and attachments in assistant messages remain unsupported. Objects
 encoded inside text are inspected as text/embedded JSON and do not acquire
 attachment conversion privileges. Tool names do not affect eligibility.
@@ -83,6 +91,27 @@ terminal's PATH when launched from a menu bar or service. For example, Homebrew
 on macOS provides `brew install poppler tesseract`. Restart the proxy after
 changing its tool environment. [Tesseract's command-line documentation](https://github.com/tesseract-ocr/tesseract/blob/main/doc/tesseract.1.asc)
 describes its local stdin/stdout OCR interface.
+
+For Word and Excel, install a maintained Apache Tika 3.x application JAR and a
+compatible Java runtime. Put a launcher named `tika` on the proxy service
+`PATH`. For example, make this file executable after substituting absolute
+installation paths:
+
+```sh
+#!/bin/sh
+exec /absolute/path/to/java -Xmx256m -jar /absolute/path/to/tika-app.jar "$@"
+```
+
+The proxy checks that Tika identifies the document as the declared format.
+It screens the text Tika returns, including spreadsheet cells on multiple
+worksheets. Extracted text can lose formatting, formula behavior, images, and
+document structure. A mismatched format, parser error, empty output, missing
+launcher, or time or size limit blocks the request. The proxy uses private
+temporary files for Office input and parser scratch files, configures a 256 MiB
+Java heap, and caps Tika's JSON output at 4 MiB per document, in addition to the
+shared extracted-text limit. Tika is needed
+when processing Office attachments. The PDF and image readiness check
+continues to cover Poppler and Tesseract.
 
 A PDF page with no text is rendered locally and OCRed. Every page must yield text;
 blank or unreadable pages, encrypted PDFs, missing tools and failed extraction
@@ -109,17 +138,17 @@ code and a fixed explanation, for example:
 detail=attachment_pdf_missing_tool. A local extraction tool is missing. Install Poppler ...
 ```
 
-Categories are `pdf`, `image`, `file`, `audio` or `binary`. The cause explains the next step:
+Categories are `pdf`, `office`, `image`, `file`, `audio` or `binary`. The cause explains the next step:
 
 | Cause | Meaning | Action |
 | --- | --- | --- |
 | `disabled` | Attachment processing is off | Enable `extract_text` only for the supported inline formats, or paste text |
 | `reference` | A URL or uploaded file ID cannot be inspected locally | Send inline data or paste text; the proxy does not fetch it |
-| `unsupported` | Unsupported format or encrypted PDF | Export an unlocked PDF or PNG/JPEG image, or paste text |
+| `unsupported` | Unsupported format or encrypted PDF | Export a supported unlocked document or image, or paste text |
 | `shape` | Duplicate, unknown or misplaced attachment fields or tool envelope | Use a supported user-message content part or direct function/custom tool-result image |
-| `invalid` | Invalid encoding, image or document | Re-export a valid document/image |
+| `invalid` | Invalid encoding, image or document | Re-export a valid document or image |
 | `limit` | A count, size, page, pixel or text limit was exceeded | Split or reduce the input |
-| `missing_tool` | Local extractor executable is unavailable | Install Poppler/Tesseract and check the service PATH |
+| `missing_tool` | Local extractor executable is unavailable | Install Poppler for PDFs, Tesseract for OCR, or Apache Tika for Office, then check the service PATH |
 | `failed` | An extractor returned failure | Check tool/language-data installation or re-export the document |
 | `empty` | A page or image yielded no readable text | Supply clearer input or paste text |
 | `timeout` | Processing exceeded the time budget or was cancelled | Reduce/split the input and retry |
