@@ -80,25 +80,34 @@ response. File-vault persistence is required before forwarding.
 4. **Parse the body.** The Responses request must be a single valid UTF-8 JSON
    object, within the configured body limit (20 MiB by default) and fixed
    nesting limit of 64 containers. Attachments default to block. With the
-   [extraction setting](attachments.md), supported inline PDFs and
-   PNG/JPEG images become local text before detection; filenames and binary
-   bytes are dropped. File references, audio and other unsupported forms block.
+   [extraction setting](attachments.md), supported inline PDFs, Word and
+   Excel documents, and PNG/JPEG images become local text before detection.
+   The proxy drops filenames and file bytes. File references, audio and other unsupported forms block.
    Extraction limits and failures always block, including under passthrough.
 5. **Detect and decide.** All configured detectors run on supported values.
    Overlaps become a union so a shorter match cannot leave part of another
    detected value exposed. Any effective blocking match rejects the request
-   before forwarding; otherwise the sanitizer replaces the detected spans.
+   before forwarding. Otherwise the sanitizer replaces the detected spans.
+   The starter policy’s [suspected CUI checker](policy.md#suspected-cui-checker) blocks
+   matches in text, including text extracted from attachments.
 6. **Allocate mappings and check restoration.** The vault reserves detected
    originals, avoids collisions, and supplies stable synthetics. The sanitizer
    checks that the restorer can find exactly the inserted replacements. A
    bounded replacement that fails that check is retried as an opaque `secret`
    token; a failed retry blocks by default.
-7. **Record the decision and forward.** The decision log is written before
+7. **Screen locally when enabled.** The [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
+   sends the sanitized Responses request to the configured classifier over a
+   Unix socket. New request header and body mappings stay staged until an
+   explicit allow verdict. The proxy then publishes them atomically. If the
+   shared vault changes during preparation or screening, the proxy can retry
+   with the current vault and requests a fresh verdict if the screening input
+   changes. In file mode, the existing checkpoint must succeed before forwarding.
+8. **Record the decision and forward.** The decision log is written before
    forwarding. It records metadata such as request ID, outcome, rule names,
    and counts, without request text or original values. With strict policy, a
    failed audit write prevents forwarding. Sanitize defaults to warning and
    continuing on an audit failure; set `audit.on_error: block` to require it.
-8. **Restore the supported stream.** The response adapter recognizes SSE
+9. **Restore the supported stream.** The response adapter recognizes SSE
    events, restores known synthetics in supported fields, and sends the result
    back with `Cache-Control: no-store`.
 

@@ -22,10 +22,11 @@ const (
 	Restore
 	AdmissionWait
 	MappingCheckpoint
+	Classifier
 	stageCount
 )
 
-var Names = [...]string{"ingress_read", "metadata_inspect", "body_inspect", "extraction_wait", "extraction_run", "audit_write", "upstream_wait", "restore", "admission_wait", "mapping_checkpoint"}
+var Names = [...]string{"ingress_read", "metadata_inspect", "body_inspect", "extraction_wait", "extraction_run", "audit_write", "upstream_wait", "restore", "admission_wait", "mapping_checkpoint", "classifier"}
 
 // ExtractorGauges is the narrow process-wide gauge sink carried by a trace.
 type ExtractorGauges interface {

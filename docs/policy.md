@@ -18,8 +18,8 @@ even under `sanitize` (for example a dictionary of names that must never
 leave). Under `strict` every rule blocks and a rule may not set
 `action: sanitize` (a verified approval may allow that in a later release; see
 [docs/adr](https://github.com/cnopslabs/cui-proxy/tree/main/docs/adr)). `strict` needs at least one rule (with none it would
-detect nothing). **Any blocking rule (the strict profile or an
-`action: block`) also requires `policy.on_error: block`**: the config is
+detect nothing). **The strict profile, explicit blocking rules, and the suspected CUI checker
+all require `policy.on_error: block`**. The config is
 refused otherwise, because `passthrough` forwards the original request when it
 cannot be inspected, and a failure can hit before the blocking rule is checked.
 The proxy enforces the same thing at runtime, whatever the config says.
@@ -61,7 +61,7 @@ The proxy enforces the same thing at runtime, whatever the config says.
   oversized, too deeply nested or unparseable bodies) is always refused,
   **even under `policy.on_error: passthrough`**.
 - Attachments default to `policy.attachments: block`. The
-  `extract_text` mode replaces supported inline PDFs and PNG/JPEG images with
+  `extract_text` mode replaces supported inline PDFs, Word and Excel documents, and PNG/JPEG images with
   locally extracted text before applying these same rules. Original files never
   go upstream. All body-processing failures in this mode block even if
   `on_error: passthrough` is set. See [attachment inspection](attachments.md).
@@ -77,3 +77,33 @@ Why this design, and what is deferred: [ADR 0001](https://github.com/cnopslabs/c
 For complete defaults, file locations and examples of mixed masking/blocking,
 see the [configuration walkthrough](configuration.md#sanitize-strict-and-overrides).
 There is no per-value allowlist or individual built-in detector toggle in v0.7.0.
+
+## Suspected CUI checker
+
+New starter configurations include this entry. For an existing configuration,
+add it under `rules` alongside your other rules, then reload the proxy.
+
+```yaml
+rules:
+  - name: suspected-cui
+    type: cui
+```
+
+The checker uses local heuristics. It looks for explicit banners such as `CUI` or `CONTROLLED`,
+portion marks, phrases such as “covered defense information,” and
+combinations such as defense-contract context and engineering drawings
+within the same text field or extracted document. For supported inline
+PDFs, Word and Excel documents, and PNG/JPEG images, set `policy.attachments: extract_text` to
+inspect the extracted text. [Attachment inspection](attachments.md) lists
+the supported formats and dependencies.
+
+A match blocks the entire request under either profile. The HTTP 422
+diagnostic gives the rule name, and `cui-proxy explain <request-id>`
+can show the recorded decision when decision logging is enabled. Original
+text and matched excerpts stay out of diagnostics. Use the dashboard rule
+tester or `cui-proxy test-rules` with fabricated examples to try the text
+check locally.
+
+The signals can flag public text and miss unmarked CUI, poorly read OCR
+text, or context spread across separate message parts. A match needs
+review under the applicable handling requirements.

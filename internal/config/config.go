@@ -14,7 +14,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Rule describes one detection rule. Type is "regex", "dictionary" or "builtin".
+// Rule describes one detection rule.
 type Rule struct {
 	Name     string `yaml:"name"`
 	Type     string `yaml:"type"`
@@ -44,15 +44,16 @@ const (
 // only value is "block", stated so the behavior is a visible, documented
 // setting.
 type Policy struct {
-	OnError      string `yaml:"on_error"`
-	MaxBodyBytes int64  `yaml:"max_body_bytes"`
-	Profile      string `yaml:"profile"`
-	Unsupported  string `yaml:"unsupported"`
-	Attachments  string `yaml:"attachments"`
+	OnError      string        `yaml:"on_error"`
+	MaxBodyBytes int64         `yaml:"max_body_bytes"`
+	Profile      string        `yaml:"profile"`
+	Unsupported  string        `yaml:"unsupported"`
+	Attachments  string        `yaml:"attachments"`
+	RequestGuard *RequestGuard `yaml:"request_guard,omitempty"`
 }
 
 // EffectiveAction is what a detection by r does under profile: the rule's own
-// action if it has one, else the profile's. It is never weaker than asked: the
+// action if it has one, else the profile's. A CUI rule always blocks. The
 // empty profile and "sanitize" are the sanitize profile, and ANY other
 // profile string (validation rejects them, but a config may skip it) is
 // treated as strict.
@@ -60,7 +61,7 @@ func EffectiveAction(profile string, r Rule) string {
 	if profile != "" && profile != ProfileSanitize {
 		return ActionBlock
 	}
-	if r.Action == ActionBlock {
+	if r.Action == ActionBlock || r.Type == "cui" {
 		return ActionBlock
 	}
 	return ActionSanitize
@@ -273,6 +274,14 @@ func (c *Config) ValidateWith(known func(class string) bool) error {
 	if c.Policy.OnError != "block" && c.Policy.OnError != "passthrough" {
 		return fmt.Errorf("config: policy.on_error %q must be block or passthrough", c.Policy.OnError)
 	}
+	if g := c.Policy.RequestGuard; g != nil {
+		if c.Policy.OnError != "block" {
+			return errors.New("config: policy.request_guard requires policy.on_error block")
+		}
+		if err := g.validate(); err != nil {
+			return err
+		}
+	}
 	if c.Policy.MaxBodyBytes < 0 {
 		return errors.New("config: policy.max_body_bytes must not be negative")
 	}
@@ -291,8 +300,8 @@ func (c *Config) ValidateWith(known func(class string) bool) error {
 			return errors.New(`config: policy.profile "strict" cannot be combined with policy.on_error "passthrough": passthrough would forward the original request when it cannot be inspected`)
 		}
 		for i, r := range c.Rules {
-			if r.Action == ActionBlock {
-				return fmt.Errorf(`config: rules[%d]: action "block" cannot be combined with policy.on_error "passthrough": passthrough would forward the original request when it cannot be inspected before the rule is checked`, i)
+			if EffectiveAction(c.Policy.Profile, r) == ActionBlock {
+				return fmt.Errorf(`config: rules[%d]: a blocking rule cannot be combined with policy.on_error "passthrough": passthrough would forward the original request when it cannot be inspected before the rule is checked`, i)
 			}
 		}
 	}
@@ -384,6 +393,14 @@ func validateRule(r Rule, known func(string) bool) error {
 		if r.File == "" {
 			return fmt.Errorf("%q: dictionary rule needs file", r.Name)
 		}
+	case "cui":
+		if r.Action != "" && r.Action != ActionBlock {
+			return fmt.Errorf("%q: CUI rule action must be block", r.Name)
+		}
+		if r.Pattern != "" || r.Validate != "" || r.Synth != "" || r.File != "" {
+			return fmt.Errorf("%q: CUI rule does not use pattern, validate, synth or file", r.Name)
+		}
+		return nil
 	case "builtin":
 		// Expands to the v1 detector set; each detector carries its own class.
 		return nil

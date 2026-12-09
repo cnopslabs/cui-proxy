@@ -42,11 +42,18 @@ import (
 // ipv4, '-' after an ipv4, non-ASCII runes, '.' at a sentence end) restores.
 // The rule is applied identically by Text and Stream.
 type Restorer struct {
-	v      *vault.Vault
+	v      mappingView
 	escape bool // write real values JSON-escaped for string-literal context
 
 	mu   sync.Mutex
 	snap *snapshot
+}
+
+type mappingView interface {
+	Len() int
+	Synthetics() []string
+	ClassOf(string) (string, bool)
+	Real(string) (string, bool)
 }
 
 // NewRestorer returns a restorer backed by v.

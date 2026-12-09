@@ -50,8 +50,9 @@ bound. `localhost` is accepted. Do not point Codex at the dashboard port; see
 | YAML field | Loader default | Accepted value and behavior | Apply |
 | --- | --- | --- | --- |
 | `policy.profile` | `sanitize` | `sanitize` masks detections; `strict` blocks them. Rule actions may strengthen sanitize, but cannot weaken strict. | Reload |
-| `policy.on_error` | `block` | `block` or `passthrough`. Passthrough can forward the original body on eligible sanitizer failures and is invalid with strict or any explicit blocking rule. It does not permit unsupported content or override policy matches. | Reload |
-| `policy.attachments` | `block` | `block` or `extract_text`. From v0.4.0: supported inline PDF/PNG/JPEG becomes locally extracted text before scanning; original files never forwarded. All body failures block in extraction mode. See [attachments](attachments.md). | Reload |
+| `policy.on_error` | `block` | `block` or `passthrough`. Passthrough can forward the original body on eligible sanitizer failures and is invalid with strict, a blocking rule (including `cui`), or a request guard. It does not permit unsupported content or override policy matches. | Reload |
+| `policy.attachments` | `block` | `block` or `extract_text`. Supported inline PDFs, Word and Excel documents, and PNG/JPEG images become locally extracted text before scanning. All body failures block in extraction mode. See [attachments](attachments.md). | Reload |
+| `policy.request_guard` | Disabled | Requires an allow verdict from a local Unix-socket classifier before forwarding a sanitized Responses request. See [request guard settings](configuration.md#screen-responses-requests-with-a-local-classifier). | Reload |
 | `policy.unsupported` | `block` | Only `block` is accepted. Unsupported content is refused. | Fixed behavior |
 | `policy.max_body_bytes` | `20971520` (20 MiB) | Maximum request body bytes. Negative is invalid; zero takes the default, not unlimited. | Reload |
 
@@ -103,8 +104,8 @@ also reread on reload.
 | Field | Required for | Default / meaning |
 | --- | --- | --- |
 | `name` | All rules | No default. Nonempty, unique configuration name. Names appear in diagnostics; use category names, never sensitive values. |
-| `type` | All rules | No default. `builtin`, `regex`, or `dictionary`. |
-| `action` | None | Omitted follows profile. Explicit `sanitize` or `block`; `sanitize` is invalid under strict. |
+| `type` | All rules | No default. `builtin`, `regex`, `dictionary`, or `cui`. See [suspected CUI](policy.md#suspected-cui-checker). |
+| `action` | None | Omitted follows profile. Explicit `sanitize` or `block`; `sanitize` is invalid under strict. The `cui` type always blocks. |
 | `pattern` | Regex | Go regexp syntax. The entire match is masked, not a selected capture group. No lookaround or backreferences. |
 | `validate` | None | Regex candidate validator: `ipv4`, `ssn`, `luhn`, or `ocid`. Omitted means no additional validation. |
 | `file` | Dictionary | Literal dictionary file path. One entry per line; blank and `#` comment lines ignored. Empty usable dictionaries are rejected. |

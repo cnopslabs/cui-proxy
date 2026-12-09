@@ -162,9 +162,9 @@ The rule table has these columns:
 | Column | Meaning |
 | --- | --- |
 | **Rule** | Your configured rule name. Built-in detector results add a suffix, for example a bundle named `builtin` produces `builtin.email`. |
-| **Type** | `builtin`, `regex`, or `dictionary`. |
+| **Type** | `builtin`, `regex`, `dictionary`, or `cui`. |
 | **Synth** | Replacement class for a custom regex or dictionary rule. |
-| **Action** | Effective `sanitize` or `block`, after applying the profile. Omitted YAML actions are resolved here. |
+| **Action** | Effective `sanitize` or `block`, after applying the profile. Omitted YAML actions are resolved here. The `cui` type always shows `block`. |
 | **Pattern / file** | Regex pattern or dictionary file path from configuration. It does not show dictionary entries. |
 
 A normal `builtin` row has blank **Synth** and **Pattern / file** cells: the bundle
@@ -187,8 +187,9 @@ A successful reload displays `reloaded` with a time and refreshes the effective
 configuration. A validation or rule-build failure keeps the old rules active.
 
 Reload applies rules, dictionary contents, `policy.profile`, `policy.on_error`,
-`policy.attachments` (from v0.4.0), and `policy.max_body_bytes`. In-flight requests
-finish with the snapshot they started with. Existing vault mappings remain available.
+`policy.attachments`, `policy.request_guard`, and `policy.max_body_bytes`. In-flight
+requests finish with the snapshot they started with. Existing vault mappings
+remain available.
 
 Listener addresses, upstreams, `allow_non_loopback`, vault settings and **all
 explicit audit-setting changes** need a restart. A reload can succeed while

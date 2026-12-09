@@ -42,9 +42,20 @@ func parse(buf []byte, base int) (*node, error) {
 	return n, nil
 }
 
+func parseStrict(buf []byte, base int) (*node, error) {
+	p := parser{buf: buf, strict: true}
+	n, err := p.value(base)
+	if err == nil && p.invalidString {
+		err = ErrBadBody
+	}
+	return n, err
+}
+
 type parser struct {
-	buf []byte
-	i   int
+	buf           []byte
+	i             int
+	strict        bool
+	invalidString bool
 }
 
 func (p *parser) ws() {
@@ -67,6 +78,10 @@ func (p *parser) value(depth int) (*node, error) {
 			return nil, ErrDepth
 		}
 		n := &node{kind: c}
+		var seen map[string]struct{}
+		if p.strict && c == '{' {
+			seen = make(map[string]struct{})
+		}
 		p.i++
 		for {
 			p.ws()
@@ -79,6 +94,12 @@ func (p *parser) value(depth int) (*node, error) {
 			}
 			if c == '{' {
 				k := p.str()
+				if seen != nil {
+					if _, duplicate := seen[k.str]; duplicate {
+						return nil, ErrBadBody
+					}
+					seen[k.str] = struct{}{}
+				}
 				n.keys = append(n.keys, k.str)
 				p.ws()
 				p.i++ // ':'
@@ -120,6 +141,19 @@ func (p *parser) str() *node {
 		p.i += j
 		if p.buf[p.i] == '\\' {
 			esc = true
+			if p.strict && p.buf[p.i+1] == 'u' {
+				// A valid pair consumes 12 bytes. A six-byte surrogate
+				// escape is unpaired and encoding/json would replace it.
+				raw := p.buf[p.i:]
+				if raw[2] == 'd' || raw[2] == 'D' {
+					decoded, consumed, _ := decodeArgumentEscape(string(raw[:min(len(raw), 12)]), true)
+					if consumed == 12 {
+						p.i += 12
+						continue
+					}
+					p.invalidString = p.invalidString || decoded == string(utf8.RuneError)
+				}
+			}
 			p.i += 2
 			continue
 		}

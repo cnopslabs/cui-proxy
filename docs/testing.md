@@ -123,19 +123,39 @@ cui-proxy audit verify -config /path/to/config.yaml
 Some guards, such as malformed metadata or an unknown route, block independently
 of rule matches. See [Block diagnostics](block-diagnostics.md).
 
-## Check attachment conversion (from v0.4.0)
+## Check attachment conversion
 
-`test-rules` and the dashboard text box do not invoke PDF extraction or OCR.
-After building/upgrading to a binary that supports [attachments](attachments.md),
-check the effective setting and use fabricated inline documents with a controlled
-fake upstream. Confirm that it receives only sanitized `input_text`, with no
-`file_data`, `image_url`, filename, or original sensitive test value. Under strict,
-the same detected value must block with no upstream call. Also test disabled
-mode, file IDs/URLs, invalid data and missing tools; inspect `explain REQUEST-ID`.
+Run extraction checks against an isolated proxy and a fake upstream.
+`test-rules` and the dashboard text box take plain text. To exercise file
+extraction, enable [`policy.attachments: extract_text`](attachments.md) and
+send fabricated inline attachments through the Responses route.
 
-Repository tests cover this boundary with real Poppler when installed, and
-controlled OCR executables for deterministic invocation/failure checks. Actual OCR
-quality and the client wire format require separate deployment verification.
+- Check a clean PDF, supported image, or Word or Excel file. The upstream
+  should receive only extracted `input_text`. Check the absence of
+  `file_data`, `image_url`, and the original filename.
+- Check a fabricated value under the active sanitizing rules. The upstream
+  should receive the replacement. Switch to a blocking rule or strict policy
+  and confirm the same request stops before the upstream.
+- With a [`cui` rule](policy.md#suspected-cui-checker), check clean and marked
+  files in the formats your client sends. For Excel, place a synthetic marking
+  on a second worksheet, including a hidden sheet if your workbooks use them.
+  Confirm a marked request returns HTTP 422 and inspect the rule name with
+  `cui-proxy explain REQUEST-ID`.
+- With the [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
+  enabled, confirm the classifier receives the sanitized request, including
+  extracted text. Send a fabricated value that would create a fresh mapping.
+  A block verdict or an unavailable classifier should leave both the upstream
+  call count and vault size unchanged. For an allowed request in file mode,
+  restart the proxy and verify that the same synthetic still restores to the
+  original fabricated value.
+- Check disabled extraction, file IDs or URLs, malformed files, mismatched
+  Office media types, and missing tools. Compare the recorded refusal with the
+  expected diagnostic.
+
+Repository tests use real Poppler when installed and controlled OCR and Tika
+helpers for deterministic boundary checks. Use a locally installed Tika
+launcher for real DOC, DOCX, XLS, and XLSX parsing, and verify the client wire
+format and OCR quality in the intended deployment.
 
 ## After edits and upgrades
 

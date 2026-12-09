@@ -14,6 +14,7 @@ const (
 	Image
 	File
 	Audio
+	Office
 )
 const (
 	Disabled Cause = iota
@@ -29,7 +30,7 @@ const (
 	Busy
 )
 
-var categories = [...]string{"binary", "pdf", "image", "file", "audio"}
+var categories = [...]string{"binary", "pdf", "image", "file", "audio", "office"}
 var causes = [...]string{"disabled", "reference", "unsupported", "shape", "invalid", "limit", "missing_tool", "failed", "empty", "timeout", "busy"}
 
 // Error contains only enumerated metadata; tool output and input values are discarded.
@@ -68,10 +69,20 @@ func Explain(s string) string {
 	}
 	for i, why := range causes {
 		if strings.HasSuffix(s, "_"+why) {
+			if strings.HasPrefix(s, "attachment_office_") {
+				switch Cause(i) {
+				case Invalid:
+					return "The encoding or document type is invalid. Use a matching, unlocked Word or Excel document."
+				case MissingTool:
+					return "Install Apache Tika and add the tika launcher to the proxy service PATH, then restart the proxy."
+				case Failed:
+					return "Local Office extraction failed. Check Apache Tika, export an unlocked document, or paste text."
+				}
+			}
 			return [...]string{
-				"Attachments are blocked by default. Set policy.attachments to extract_text for supported inline PDFs and PNG or JPEG images.",
-				"Remote URLs and uploaded file IDs cannot be inspected. Supply an inline base64 PDF or PNG or JPEG image, or paste text.",
-				"This attachment format is unsupported. Use an inline PDF or PNG or JPEG image, or paste text.",
+				"Attachments are blocked by default. Set policy.attachments to extract_text for supported inline PDFs, Word or Excel documents, and PNG or JPEG images.",
+				"Remote URLs and uploaded file IDs cannot be inspected. Supply a supported inline base64 attachment or paste text.",
+				"This attachment format is unsupported. Use a supported inline PDF, Word or Excel document, or PNG or JPEG image, or paste text.",
 				"The attachment has duplicate, unknown, or misplaced fields. Use a supported user-message attachment or function/custom tool-result image, or paste text.",
 				"The attachment encoding or document is invalid. Export a valid PDF or PNG or JPEG image, or paste text.",
 				"Attachment processing exceeded a size, page, count, pixel, or text limit. Split or reduce the attachment.",

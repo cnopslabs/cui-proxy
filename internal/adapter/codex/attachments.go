@@ -12,12 +12,15 @@ import (
 
 // SanitizeRequestWithPolicy uses the request's immutable attachment policy.
 func (*Adapter) SanitizeRequestWithPolicy(ctx context.Context, body []byte, s *transform.Sanitizer, mode string) ([]byte, error) {
-	if mode != "extract_text" {
-		return sanitizeRequest(body, s)
+	return sanitizeWithPolicy(ctx, body, s, mode)
+}
+
+func (w reqWalker) walkRequest(ctx context.Context, root *node, mode string) error {
+	if mode == "extract_text" {
+		w.extract = attachment.New(ctx)
+		defer w.extract.Close()
 	}
-	e := attachment.New(ctx)
-	defer e.Close()
-	return sanitizeWithExtractor(body, s, e)
+	return w.walk(root, scope{pos: posTop})
 }
 
 // userMessage refuses ambiguous roles/fields before permitting conversion.

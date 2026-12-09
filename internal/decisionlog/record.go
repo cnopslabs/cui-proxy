@@ -47,6 +47,7 @@ var reasons = map[string]bool{
 	"route": true, "overload": true, "vault": true, "body_too_large": true, "compressed": true, "sanitize": true,
 	"unrestorable": true, "bad_request": true, "internal": true, "policy": true,
 	"header": true, "audit": true, "client": true,
+	"classifier_rejected": true, "classifier_unavailable": true,
 }
 
 // KnownReason reports whether r is a block reason a record may carry.

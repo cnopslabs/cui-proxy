@@ -159,15 +159,16 @@ the historical context and [verification](verification.md) for regression scope.
 
 `422 reason=sanitize kind=bad_body` is a body validation failure, independent of
 the number of blocking rules. Attachments are blocked by default. The
-[text extraction mode](attachments.md) converts supported inline PDF/PNG/JPEG
-content locally; it never forwards originals.
+[text extraction mode](attachments.md) converts supported inline PDFs, Word and Excel
+documents, and PNG/JPEG images to text locally. The proxy forwards extracted text.
 
 New errors add fixed details such as `attachment_file_disabled`,
 `attachment_file_reference`, or `attachment_image_missing_tool`, with a remedy
 in the response and server log. `explain REQUEST-ID` reads the persisted detail.
 An old record without a detail cannot reveal the exact cause retroactively.
-For tool failures, check the service PATH and English Tesseract data; a terminal
-installation alone does not prove a menu-bar process can find the executable.
+For tool failures, check the service PATH, English Tesseract data for OCR, or the Tika
+launcher for Office attachments. Verify the proxy service can find its executables
+when launched from the menu bar.
 A v0.3.3 binary rejects the new setting: upgrade/build and restart first.
 
 ## Decision-log and restoration questions

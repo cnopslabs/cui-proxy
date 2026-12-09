@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -174,10 +175,10 @@ var binaryTypes = []string{"image", "file", "audio"}
 // as JSON. Untouched values keep their original bytes; a body with nothing to
 // replace is returned as is. On error the result is nil.
 func sanitizeRequest(body []byte, s *transform.Sanitizer) ([]byte, error) {
-	return sanitizeWithExtractor(body, s, nil)
+	return sanitizeWithPolicy(context.Background(), body, s, "")
 }
 
-func sanitizeWithExtractor(body []byte, s *transform.Sanitizer, e *attachment.Extractor) ([]byte, error) {
+func sanitizeWithPolicy(ctx context.Context, body []byte, s *transform.Sanitizer, mode string) ([]byte, error) {
 	if first(body) != '{' || !utf8.Valid(body) || !json.Valid(body) {
 		return nil, fmt.Errorf("%w: not a JSON object", ErrBadBody)
 	}
@@ -185,8 +186,8 @@ func sanitizeWithExtractor(body []byte, s *transform.Sanitizer, e *attachment.Ex
 	if err != nil {
 		return nil, err
 	}
-	w := reqWalker{s: s, extract: e}
-	if err := w.walk(root, scope{pos: posTop}); err != nil {
+	w := reqWalker{s: s}
+	if err := w.walkRequest(ctx, root, mode); err != nil {
 		return nil, err
 	}
 	if !root.dirty {
@@ -198,6 +199,7 @@ func sanitizeWithExtractor(body []byte, s *transform.Sanitizer, e *attachment.Ex
 type reqWalker struct {
 	s       *transform.Sanitizer
 	extract *attachment.Extractor
+	guarded bool
 }
 
 type scope struct {
@@ -206,6 +208,7 @@ type scope struct {
 	inner       bool              // inside JSON carried in a string: nothing opaque, no binary checks
 	schema      bool              // inside a tool/format schema: no binary checks
 	tools       bool              // under top-level tools or an additional_tools item
+	preserve    bool              // keep code and structured tool data in its original Unicode form
 	depth       int               // containers enclosing the value
 }
 
@@ -233,11 +236,12 @@ func (w reqWalker) walk(n *node, sc scope) error {
 		return w.object(n, sc)
 	case '[':
 		ep := elemPos(sc.pos)
-		for _, kid := range n.kids {
+		for i, kid := range n.kids {
 			if !sc.inner && ep == posInclude && kid.kind == '"' && protocolInclude(kid.str) {
 				continue // include entries are protocol values
 			}
-			if err := w.walk(kid, scope{pos: ep, attachments: sc.attachments, inner: sc.inner, schema: sc.schema, tools: sc.tools, depth: sc.depth + 1}); err != nil {
+			preserve := sc.preserve || w.guarded && sc.pos == posItems && i > 0 && userMessage(kid)
+			if err := w.walk(kid, scope{pos: ep, attachments: sc.attachments, inner: sc.inner, schema: sc.schema, tools: sc.tools, preserve: preserve, depth: sc.depth + 1}); err != nil {
 				return err
 			}
 			n.dirty = n.dirty || kid.dirty
@@ -260,7 +264,7 @@ func (w reqWalker) object(n *node, sc scope) error {
 	}
 	for i, k := range n.keys {
 		if sc.inner || !protocolKeys[k] {
-			nk, err := w.text(k)
+			nk, err := w.guardText(k, true)
 			if err != nil {
 				return err
 			}
@@ -279,7 +283,7 @@ func (w reqWalker) object(n *node, sc scope) error {
 				if w.s.HasBlockingRules() && !cipherShaped(kid.str) {
 					return fmt.Errorf("%w: encrypted_content is not base64 ciphertext", ErrBadBody)
 				}
-			} else if err := w.checkBlocked(kid.str); err != nil {
+			} else if err := w.checkOpaqueText(kid.str); err != nil {
 				return err
 			}
 			continue
@@ -298,10 +302,20 @@ func (w reqWalker) object(n *node, sc scope) error {
 				ac = attachmentTool
 			}
 		}
-		if err := w.walk(kid, scope{pos: childPos(sc.pos, k), attachments: ac, inner: sc.inner, schema: schema, tools: tools, depth: sc.depth + 1}); err != nil {
+		preserve := sc.preserve || schema || sc.pos == posItem && (k == "arguments" || k == "output")
+		if err := w.walk(kid, scope{pos: childPos(sc.pos, k), attachments: ac, inner: sc.inner, schema: schema, tools: tools, preserve: preserve, depth: sc.depth + 1}); err != nil {
 			return err
 		}
 		n.dirty = n.dirty || kid.dirty
+	}
+	if w.guarded && n.dirty {
+		seen := make(map[string]bool, len(n.keys))
+		for _, key := range n.keys {
+			if seen[key] {
+				return ErrBadBody
+			}
+			seen[key] = true
+		}
 	}
 	return nil
 }
@@ -382,7 +396,11 @@ func (w reqWalker) number(n *node) error {
 func (w reqWalker) str(n *node, sc scope) error {
 	s := n.str
 	if c := first(s); (c == '{' || c == '[') && json.Valid([]byte(s)) {
-		tree, err := parse([]byte(s), sc.depth)
+		parseJSON := parse
+		if w.guarded {
+			parseJSON = parseStrict
+		}
+		tree, err := parseJSON([]byte(s), sc.depth)
 		if err != nil {
 			return err
 		}
@@ -392,7 +410,7 @@ func (w reqWalker) str(n *node, sc scope) error {
 		if err := checkJSONStructure(string(tree.encode(true)), w.s); err != nil {
 			return err
 		}
-		if err := w.walk(tree, scope{pos: posOther, inner: true, depth: sc.depth}); err != nil {
+		if err := w.walk(tree, scope{pos: posOther, inner: true, preserve: true, depth: sc.depth}); err != nil {
 			return err
 		}
 		if tree.dirty {
@@ -400,7 +418,7 @@ func (w reqWalker) str(n *node, sc scope) error {
 		}
 		return nil
 	}
-	out, err := w.text(s)
+	out, err := w.guardText(s, sc.preserve)
 	if err != nil {
 		return err
 	}

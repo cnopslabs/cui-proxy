@@ -63,9 +63,12 @@ func (e *Extractor) Extract(c Category, data string) (string, error) {
 		return fail(Invalid)
 	}
 	format := ""
+	office, isOffice := officeFormats[header]
 	switch {
 	case c == File && header == "data:application/pdf;base64":
 		c = PDF
+	case c == File && isOffice:
+		c = Office
 	case c == Image && header == "data:image/png;base64":
 		format = "png"
 	case c == Image && header == "data:image/jpeg;base64":
@@ -91,12 +94,15 @@ func (e *Extractor) Extract(c Category, data string) (string, error) {
 	var imagePath string
 	var imageArgs []string
 	var publishImage bool
-	if c == PDF {
+	switch c {
+	case PDF:
 		if !bytes.HasPrefix(b, []byte("%PDF-")) {
 			return fail(Invalid)
 		}
 		text, why = e.pdf(b)
-	} else {
+	case Office:
+		text, why = e.office(b, office)
+	default:
 		dims, actual, err := image.DecodeConfig(bytes.NewReader(b))
 		if err != nil || actual != format {
 			return fail(Invalid)
@@ -246,6 +252,10 @@ func (b *boundedOutput) Write(p []byte) (int, error) {
 }
 
 func (e *Extractor) run(name string, input []byte, limit int, args ...string) ([]byte, Cause) {
+	return e.runIn("", name, input, limit, args...)
+}
+
+func (e *Extractor) runIn(dir, name string, input []byte, limit int, args ...string) ([]byte, Cause) {
 	if e.ctx.Err() != nil {
 		return nil, Timeout
 	}
@@ -292,6 +302,12 @@ func (e *Extractor) run(name string, input []byte, limit int, args ...string) ([
 	cmd := exec.CommandContext(ctx, path, args...)
 	// No shell, user config or inherited credentials. English OCR is explicit.
 	cmd.Env = helperEnvironment()
+	if dir != "" {
+		// Keep Office parser scratch files under the request directory so
+		// they can be removed even after the subprocess is killed.
+		cmd.Dir = dir
+		cmd.Env = append(cmd.Env, "TMPDIR="+dir, "JAVA_TOOL_OPTIONS=-Xmx256m -Djava.io.tmpdir=.")
+	}
 	cmd.Stdin = bytes.NewReader(input)
 	out := &boundedOutput{limit: limit, cancel: cancel}
 	cmd.Stdout, cmd.Stderr = out, io.Discard

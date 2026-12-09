@@ -38,10 +38,21 @@ For Git/SSH failures, first identify whether the error comes from the model
 request or the local command. See the [configuration walkthrough](configuration.md#git-and-ssh-troubleshooting)
 for the decision table and supported overrides.
 
+## Local classifier refusals
+
+With the [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
+enabled, `classifier_rejected` means the local classifier returned a block
+verdict. `classifier_unavailable` means the proxy could not get a valid verdict.
+Both outcomes stop the request before it reaches the provider and discard its
+staged vault changes. Use the request ID with `cui-proxy explain` to inspect the
+recorded decision. Repeated conflicts while publishing approved mappings return
+HTTP 503 with reason `overload` and `Retry-After: 1`. Use bounded backoff. A
+checkpoint failure after approval uses reason `vault`.
+
 ## Attachment-specific details
 
 Attachments default to `policy.attachments: block`. With
-`policy.attachments: extract_text`, supported inline PDFs and PNG/JPEG images
+`policy.attachments: extract_text`, supported inline PDFs, Word and Excel documents, and PNG/JPEG images
 are converted locally, then sanitized; original attachment bytes are never
 forwarded. See [Attachment inspection](attachments.md) for tools and limits.
 

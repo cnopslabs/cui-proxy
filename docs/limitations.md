@@ -1,9 +1,9 @@
 # Known limitations / behavior
 
 - Attachments are blocked by default. The [text extraction mode](attachments.md)
-  sends only sanitized extracted text from supported inline PDFs and PNG/JPEG
-  images. It drops the originals and filenames, may lose layout/visual meaning,
-  and can miss or misrecognize text. Native extractors are local subprocesses
+  sends only sanitized extracted text from supported inline PDFs, Word and Excel documents,
+  and PNG/JPEG images. It drops originals and filenames. Extraction can lose
+  layout and visual meaning or miss text. Extractors are local subprocesses
   with resource budgets, not an OS sandbox. File IDs, URLs, audio and unsupported
   shapes are refused. Text extraction does not certify the original document.
 - Credential headers (`Authorization`, `Chatgpt-Account-Id`, cookies) are

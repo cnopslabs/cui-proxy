@@ -18,10 +18,15 @@ names) are swapped for synthetic values from reserved ranges (RFC 5737 /
 RFC 3849 addresses, `.example` host and mail names) on the way out, and
 swapped back on the way in.
 
+The starter policy blocks [suspected CUI](docs/policy.md#suspected-cui-checker).
+Operators can also require approval from a [local request classifier](docs/configuration.md#screen-responses-requests-with-a-local-classifier)
+before forwarding a Codex Responses request. [Attachment extraction](docs/attachments.md)
+screens text from supported inline PDFs, Word and Excel files, and images.
+
 > **Important: this tool reduces risk; it is not a compliance control.**
 > It does not make it permissible to use a cloud model with CUI or other
-> sensitive government data. Detection is pattern- and dictionary-based and
-> will miss things. **You still need GOVSEC / ISSM approval** for your use
+> sensitive government data. Detection and optional local screening can
+> miss sensitive content. **You still need GOVSEC / ISSM approval** for your use
 > case before sending any such data through it.
 
 What it is not: not a DLP product, not a guarantee that nothing sensitive
@@ -238,9 +243,9 @@ Settings, limits and details: [docs/decision-log.md](docs/decision-log.md).
 
 Read these before relying on it. The full list is in [docs/limitations.md](docs/limitations.md).
 
-- Detection is pattern- and dictionary-based and **will miss things**; a missed value is sent as is.
+- Detectors and local classifiers can miss sensitive values. A value that passes all enabled checks can reach the upstream unchanged.
 - The upstream mapping passed one live smoke test (2026-11-07, Codex CLI 0.167.0, `gpt-6-astra`); that is evidence, not a guarantee. Repeat the checks in [docs/verification.md](docs/verification.md) after upgrades.
-- Attachments are blocked by default. Opt-in [local PDF/image text extraction](docs/attachments.md), available from v0.4.0, forwards only sanitized text. Other unsupported content is refused; vendor encrypted fields are only shape-checked.
+- Attachments are blocked by default. Opt-in [local attachment extraction](docs/attachments.md) forwards sanitized text from supported PDFs, Word and Excel documents, and PNG/JPEG images. Vendor encrypted fields receive shape checks.
 - Credential headers pass through unchanged; the proxy never stores them.
 - It protects only traffic that is pointed at it; it does not stop a client that bypasses it.
 

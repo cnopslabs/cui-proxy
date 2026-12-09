@@ -34,6 +34,7 @@ type Vault struct {
 	// changes counts changes that a save must persist (mappings and the
 	// flag), so callers can tell whether the vault is dirty.
 	changes uint64
+	version uint64 // also counts transient reservations that can affect allocation
 }
 
 // ErrAmbiguous means a real value presented for admission is already a
@@ -99,6 +100,15 @@ func (v *Vault) Pseudonym(class, real string) (string, error) {
 		return s, nil
 	}
 	v.noteReal(class, real)
+	s, err := v.coin(class, real, v.noOverflow, v.taken)
+	if err != nil {
+		return "", err
+	}
+	v.insert(fk, real, s)
+	return s, nil
+}
+
+func (v *Vault) coin(class, real string, noOverflow bool, taken func(string) bool) (string, error) {
 	c := canonical(class, real)
 	sum := v.sum(class, real)
 	for attempt, n := 0, synth.Attempts(class); attempt < n; attempt++ {
@@ -106,13 +116,12 @@ func (v *Vault) Pseudonym(class, real string) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("vault: %s: %w", class, err)
 		}
-		if v.noOverflow && synth.UsesOverflowAddress(cand) {
+		if noOverflow && synth.UsesOverflowAddress(cand) {
 			break // overflow attempts come last: the usable pool is used up
 		}
-		if cand == c || cand == real || v.taken(cand) {
+		if cand == c || cand == real || taken(cand) {
 			continue
 		}
-		v.insert(fk, real, cand)
 		return cand, nil
 	}
 	return "", fmt.Errorf("vault: %s: %w", class, synth.ErrExhausted)
@@ -168,20 +177,32 @@ func (v *Vault) noteReal(class, real string) {
 	}
 	_, ok := synth.Canonical(class, real)
 	if (class == "ipv4" || class == "cidr") && !ok || synth.InOverflow(real) {
+		v.disableOverflow()
+	}
+}
+
+// disableOverflow records a new persistent allocation restriction. Callers
+// hold mu for a shared vault.
+func (v *Vault) disableOverflow() {
+	if !v.noOverflow {
 		v.noOverflow = true
 		v.changes++
+		v.version++
 	}
 }
 
 func (v *Vault) reserve(class, real string) {
 	v.noteReal(class, real)
 	for _, f := range forms(class, real) {
-		// Detected values can be views into a much larger request string.
-		// Keep only the reserved bytes, and never replace an owned key with
-		// a new request-backed spelling of the same value.
-		if _, exists := v.reals[f]; !exists {
-			v.reals[strings.Clone(f)] = struct{}{}
-		}
+		v.reserveForm(f)
+	}
+}
+
+func (v *Vault) reserveForm(f string) {
+	// Keep only the reserved bytes, independent of the input buffer.
+	if _, exists := v.reals[f]; !exists {
+		v.reals[strings.Clone(f)] = struct{}{}
+		v.version++
 	}
 }
 
@@ -221,6 +242,7 @@ func (v *Vault) insert(fk, real, syn string) {
 	class, _ := splitKey(fk)
 	v.reserve(class, real)
 	v.changes++
+	v.version++
 	v.fwd[fk] = syn
 	v.rev[syn] = real
 	v.cls[syn] = class
@@ -268,13 +290,17 @@ func (v *Vault) Synthetics() []string {
 	v.mu.RLock()
 	out := append([]string(nil), v.sorted...)
 	v.mu.RUnlock()
+	sortSynthetics(out)
+	return out
+}
+
+func sortSynthetics(out []string) {
 	sort.Slice(out, func(i, j int) bool {
 		if len(out[i]) != len(out[j]) {
 			return len(out[i]) > len(out[j])
 		}
 		return out[i] < out[j]
 	})
-	return out
 }
 
 // Reserve records known real values that no synthetic may ever equal.

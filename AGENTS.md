@@ -32,6 +32,12 @@ Format Go code with `gofmt`, using tabs and standard Go import grouping. Keep pa
 
 Use Go’s `testing` package and `httptest` fake upstreams. Name tests `Test...` and fuzz targets `Fuzz...`. Cover fail-closed behavior, sanitization, stream restoration, and metadata-only logging when changing these paths. Retain fuzz failures as regression seeds. CI runs race tests, linting, and fuzz smoke tests on Linux and macOS; no numeric coverage threshold is configured. Follow `docs/verification.md` for manual backend verification using synthetic prompts.
 
+For attachment changes, use fabricated files and a local fake upstream. Check
+that supported PDF, Word, Excel, or image inputs reach it as sanitized text,
+and that a rejected file never reaches it. Use the Apache Tika launcher for
+real Word and Excel checks. See `docs/testing.md` for cases to verify with
+suspected-CUI rules and the optional local request guard.
+
 ## Commit & Pull Request Guidelines
 
 Follow the history’s Conventional Commit style: `feat(proxy): ...`, `fix(audit): ...`, or `docs: ...`. Keep subjects concise and describe the resulting behavior. PRs should explain the problem, changes, and validation; link relevant issues and include screenshots for dashboard changes. Update documentation when CLI or policy behavior changes.

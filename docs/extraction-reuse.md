@@ -1,6 +1,6 @@
 # Repeated image extraction
 
-When attachment policy is `extract_text`, validated inline PNG and JPEG images can reuse successful OCR output for a short time. Every request still validates the image, charges its attachment count/decoded bytes/text budget, and sanitizes extracted text with the request's current rules. A policy reload can therefore block text from a previously successful cache entry. PDF extraction remains uncached.
+When attachment policy is `extract_text`, validated inline PNG and JPEG images can reuse successful OCR output for a short time. Every request still validates the image, charges its attachment count/decoded bytes/text budget, and sanitizes extracted text with the request's current rules. A policy reload can therefore block text from a previously successful cache entry. PDF, Word, and Excel extraction run afresh for each request.
 
 The process-local cache retains at most **32 entries and 4 MiB of OCR output**, with **30-second expiry**. Hits do not refresh expiry. Least-recently-used entries are evicted when either bound is reached. Entries are removed by expiry timers even without new requests, subject to runtime scheduling. Removed output buffers are cleared; this is not a guarantee of secure memory erasure or a total-RSS limit.
 
