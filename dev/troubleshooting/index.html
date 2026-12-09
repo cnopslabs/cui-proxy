@@ -824,7 +824,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2541,14 +2541,15 @@ the historical context and <a href="../verification/">verification</a> for regre
 <h2 id="pdf-image-and-file-refusals">PDF, image and file refusals<a class="headerlink" href="#pdf-image-and-file-refusals" title="Permanent link">&para;</a></h2>
 <p><code>422 reason=sanitize kind=bad_body</code> is a body validation failure, independent of
 the number of blocking rules. Attachments are blocked by default. The
-<a href="../attachments/">text extraction mode</a> converts supported inline PDF/PNG/JPEG
-content locally; it never forwards originals.</p>
+<a href="../attachments/">text extraction mode</a> converts supported inline PDFs, Word and Excel
+documents, and PNG/JPEG images to text locally. The proxy forwards extracted text.</p>
 <p>New errors add fixed details such as <code>attachment_file_disabled</code>,
 <code>attachment_file_reference</code>, or <code>attachment_image_missing_tool</code>, with a remedy
 in the response and server log. <code>explain REQUEST-ID</code> reads the persisted detail.
 An old record without a detail cannot reveal the exact cause retroactively.
-For tool failures, check the service PATH and English Tesseract data; a terminal
-installation alone does not prove a menu-bar process can find the executable.
+For tool failures, check the service PATH, English Tesseract data for OCR, or the Tika
+launcher for Office attachments. Verify the proxy service can find its executables
+when launched from the menu bar.
 A v0.3.3 binary rejects the new setting: upgrade/build and restart first.</p>
 <h2 id="decision-log-and-restoration-questions">Decision-log and restoration questions<a class="headerlink" href="#decision-log-and-restoration-questions" title="Permanent link">&para;</a></h2>
 <p>If <code>explain</code> reports no record, confirm the log path, whether audit was enabled,

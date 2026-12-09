@@ -803,6 +803,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sanitize and strict policies
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -819,6 +837,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#suspected-cui-checker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suspected CUI checker
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -839,7 +887,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -1899,6 +1947,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#suspected-cui-checker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suspected CUI checker
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1954,8 +2021,8 @@ even under <code>sanitize</code> (for example a dictionary of names that must ne
 leave). Under <code>strict</code> every rule blocks and a rule may not set
 <code>action: sanitize</code> (a verified approval may allow that in a later release; see
 <a href="https://github.com/cnopslabs/cui-proxy/tree/main/docs/adr">docs/adr</a>). <code>strict</code> needs at least one rule (with none it would
-detect nothing). <strong>Any blocking rule (the strict profile or an
-<code>action: block</code>) also requires <code>policy.on_error: block</code></strong>: the config is
+detect nothing). <strong>The strict profile, explicit blocking rules, and the suspected CUI checker
+all require <code>policy.on_error: block</code></strong>. The config is
 refused otherwise, because <code>passthrough</code> forwards the original request when it
 cannot be inspected, and a failure can hit before the blocking rule is checked.
 The proxy enforces the same thing at runtime, whatever the config says.</p>
@@ -1997,7 +2064,7 @@ The proxy enforces the same thing at runtime, whatever the config says.</p>
   oversized, too deeply nested or unparseable bodies) is always refused,
   <strong>even under <code>policy.on_error: passthrough</code></strong>.</li>
 <li>Attachments default to <code>policy.attachments: block</code>. The
-  <code>extract_text</code> mode replaces supported inline PDFs and PNG/JPEG images with
+  <code>extract_text</code> mode replaces supported inline PDFs, Word and Excel documents, and PNG/JPEG images with
   locally extracted text before applying these same rules. Original files never
   go upstream. All body-processing failures in this mode block even if
   <code>on_error: passthrough</code> is set. See <a href="../attachments/">attachment inspection</a>.</li>
@@ -2012,6 +2079,29 @@ Why this design, and what is deferred: <a href="https://github.com/cnopslabs/cui
 <p>For complete defaults, file locations and examples of mixed masking/blocking,
 see the <a href="../configuration/#sanitize-strict-and-overrides">configuration walkthrough</a>.
 There is no per-value allowlist or individual built-in detector toggle in v0.7.0.</p>
+<h2 id="suspected-cui-checker">Suspected CUI checker<a class="headerlink" href="#suspected-cui-checker" title="Permanent link">&para;</a></h2>
+<p>New starter configurations include this entry. For an existing configuration,
+add it under <code>rules</code> alongside your other rules, then reload the proxy.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">rules</span><span class="p">:</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">suspected-cui</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cui</span>
+</code></pre></div>
+<p>The checker uses local heuristics. It looks for explicit banners such as <code>CUI</code> or <code>CONTROLLED</code>,
+portion marks, phrases such as “covered defense information,” and
+combinations such as defense-contract context and engineering drawings
+within the same text field or extracted document. For supported inline
+PDFs, Word and Excel documents, and PNG/JPEG images, set <code>policy.attachments: extract_text</code> to
+inspect the extracted text. <a href="../attachments/">Attachment inspection</a> lists
+the supported formats and dependencies.</p>
+<p>A match blocks the entire request under either profile. The HTTP 422
+diagnostic gives the rule name, and <code>cui-proxy explain &lt;request-id&gt;</code>
+can show the recorded decision when decision logging is enabled. Original
+text and matched excerpts stay out of diagnostics. Use the dashboard rule
+tester or <code>cui-proxy test-rules</code> with fabricated examples to try the text
+check locally.</p>
+<p>The signals can flag public text and miss unmarked CUI, poorly read OCR
+text, or context spread across separate message parts. A match needs
+review under the applicable handling requirements.</p>
 
 
 
@@ -2064,13 +2154,13 @@ There is no per-value allowlist or individual built-in detector toggle in v0.7.0
         
         
           
-          <a href="../attachments/" class="md-footer__link md-footer__link--next" aria-label="Next: PDF and image inspection">
+          <a href="../attachments/" class="md-footer__link md-footer__link--next" aria-label="Next: Attachment inspection">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                PDF and image inspection
+                Attachment inspection
               </div>
             </div>
             <div class="md-footer__button md-icon">

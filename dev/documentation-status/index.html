@@ -824,7 +824,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2058,7 +2058,7 @@ and equivalent live-model task quality have not been established.
 Plans and ADRs explain that direction; they are not promises of shipped controls
 or a schedule. A stable version number identifies the distribution channel.</p>
 <h2 id="current-operator-documentation">Current operator documentation<a class="headerlink" href="#current-operator-documentation" title="Permanent link">&para;</a></h2>
-<p>The <a href="https://cnopslabs.github.io/cui-proxy/">published manual</a> adds a guided
+<p>The <a href="https://rozdolsky33.github.io/cui-proxy/">published manual</a> adds a guided
 <a href="../quickstart/">quick start</a>, <a href="../tutorial/">end-to-end tutorial</a>,
 <a href="../codex/">Codex setup</a>, <a href="../recipes/">validated recipes</a>, <a href="../dashboard/">dashboard guide</a>,
 <a href="../rules/">rule reference</a>, and <a href="../architecture/">request lifecycle</a>.</p>
@@ -2071,11 +2071,11 @@ or a schedule. A stable version number identifies the distribution channel.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/cnopslabs/cui-proxy/blob/main/README.md">README</a></td>
+<td><a href="https://github.com/rozdolsky33/cui-proxy/blob/main/README.md">README</a></td>
 <td>Quick start and navigation</td>
 </tr>
 <tr>
-<td><a href="https://github.com/cnopslabs/cui-proxy/blob/main/EXECUTIVE-OVERVIEW.md">Executive overview</a></td>
+<td><a href="https://github.com/rozdolsky33/cui-proxy/blob/main/EXECUTIVE-OVERVIEW.md">Executive overview</a></td>
 <td>Purpose, data flow, implemented capabilities and limits; memory vault is the default, file persistence is optional</td>
 </tr>
 <tr>
@@ -2111,7 +2111,7 @@ or a schedule. A stable version number identifies the distribution channel.</p>
 <td>Build and release workflow; use a new version when tagging</td>
 </tr>
 <tr>
-<td><a href="../assurance/">Assurance</a>, <a href="https://github.com/cnopslabs/cui-proxy/blob/main/SECURITY.md">security policy</a></td>
+<td><a href="../assurance/">Assurance</a>, <a href="https://github.com/rozdolsky33/cui-proxy/blob/main/SECURITY.md">security policy</a></td>
 <td>Trust boundary, verification evidence and private reporting</td>
 </tr>
 <tr>
@@ -2129,24 +2129,24 @@ operation have been corrected.</p>
 <li><code>superpowers/specs/</code> and <code>superpowers/plans/</code> retain original designs,
   implementation notes and checklists. Their proposed fields and old status
   statements are not current configuration instructions.</li>
-<li><a href="https://github.com/cnopslabs/cui-proxy/blob/main/docs/spikes/2026-11-06-codex-redirect-spike.md">The redirect spike</a> records an
+<li><a href="https://github.com/rozdolsky33/cui-proxy/blob/main/docs/spikes/2026-11-06-codex-redirect-spike.md">The redirect spike</a> records an
   earlier Codex version and a capture-server experiment. The later live runs
   are linked from verification.</li>
 <li><code>verification-results/*.json</code> are immutable run evidence: a record saying
   "local patch only; no release published" describes that test's point in
   time, not today's release status.</li>
-<li><a href="https://github.com/cnopslabs/cui-proxy/blob/main/docs/adr/0001-govsec-policy-enforcement.md">ADR 0001</a> has delivered profiles and
+<li><a href="https://github.com/rozdolsky33/cui-proxy/blob/main/docs/adr/0001-govsec-policy-enforcement.md">ADR 0001</a> has delivered profiles and
   persisted audit logging. Approval verification, account allowlists and
-  policy locking remain unimplemented. <a href="https://github.com/cnopslabs/cui-proxy/blob/main/docs/adr/0002-approval-record-format.md">ADR 0002</a>
+  policy locking remain unimplemented. <a href="https://github.com/rozdolsky33/cui-proxy/blob/main/docs/adr/0002-approval-record-format.md">ADR 0002</a>
   is deferred. An accepted architecture does not mean every phase is shipped.</li>
 </ul>
-<p>Release <a href="https://github.com/cnopslabs/cui-proxy/releases/tag/v0.3.3">v0.3.3</a>
+<p>Release <a href="https://github.com/rozdolsky33/cui-proxy/releases/tag/v0.3.3">v0.3.3</a>
 includes the metadata and JSON escape fixes. The
-<a href="https://github.com/cnopslabs/cui-proxy/blob/main/docs/verification-results/2026-11-08-json-escape-dataflow.md">dataflow report</a>
+<a href="https://github.com/rozdolsky33/cui-proxy/blob/main/docs/verification-results/2026-11-08-json-escape-dataflow.md">dataflow report</a>
 records regression coverage and verification scope. Source defaults are defined in
-<a href="https://github.com/cnopslabs/cui-proxy/blob/main/internal/config/config.go"><code>internal/config/config.go</code></a>; rule construction
-in <a href="https://github.com/cnopslabs/cui-proxy/blob/main/internal/detect/"><code>internal/detect</code></a>; restart behavior in
-<a href="https://github.com/cnopslabs/cui-proxy/blob/main/cmd/cui-proxy/app.go"><code>cmd/cui-proxy/app.go</code></a>.</p>
+<a href="https://github.com/rozdolsky33/cui-proxy/blob/main/internal/config/config.go"><code>internal/config/config.go</code></a>; rule construction
+in <a href="https://github.com/rozdolsky33/cui-proxy/blob/main/internal/detect/"><code>internal/detect</code></a>; restart behavior in
+<a href="https://github.com/rozdolsky33/cui-proxy/blob/main/cmd/cui-proxy/app.go"><code>cmd/cui-proxy/app.go</code></a>.</p>
 
 
 

@@ -824,7 +824,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2146,19 +2146,28 @@ response. File-vault persistence is required before forwarding.</p>
 <li><strong>Parse the body.</strong> The Responses request must be a single valid UTF-8 JSON
    object, within the configured body limit (20 MiB by default) and fixed
    nesting limit of 64 containers. Attachments default to block. With the
-   <a href="../attachments/">extraction setting</a>, supported inline PDFs and
-   PNG/JPEG images become local text before detection; filenames and binary
-   bytes are dropped. File references, audio and other unsupported forms block.
+   <a href="../attachments/">extraction setting</a>, supported inline PDFs, Word and
+   Excel documents, and PNG/JPEG images become local text before detection.
+   The proxy drops filenames and file bytes. File references, audio and other unsupported forms block.
    Extraction limits and failures always block, including under passthrough.</li>
 <li><strong>Detect and decide.</strong> All configured detectors run on supported values.
    Overlaps become a union so a shorter match cannot leave part of another
    detected value exposed. Any effective blocking match rejects the request
-   before forwarding; otherwise the sanitizer replaces the detected spans.</li>
+   before forwarding. Otherwise the sanitizer replaces the detected spans.
+   The starter policy’s <a href="../policy/#suspected-cui-checker">suspected CUI checker</a> blocks
+   matches in text, including text extracted from attachments.</li>
 <li><strong>Allocate mappings and check restoration.</strong> The vault reserves detected
    originals, avoids collisions, and supplies stable synthetics. The sanitizer
    checks that the restorer can find exactly the inserted replacements. A
    bounded replacement that fails that check is retried as an opaque <code>secret</code>
    token; a failed retry blocks by default.</li>
+<li><strong>Screen locally when enabled.</strong> The <a href="../configuration/#screen-responses-requests-with-a-local-classifier">request guard</a>
+   sends the sanitized Responses request to the configured classifier over a
+   Unix socket. New request header and body mappings stay staged until an
+   explicit allow verdict. The proxy then publishes them atomically. If the
+   shared vault changes during preparation or screening, the proxy can retry
+   with the current vault and requests a fresh verdict if the screening input
+   changes. In file mode, the existing checkpoint must succeed before forwarding.</li>
 <li><strong>Record the decision and forward.</strong> The decision log is written before
    forwarding. It records metadata such as request ID, outcome, rule names,
    and counts, without request text or original values. With strict policy, a

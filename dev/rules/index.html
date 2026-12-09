@@ -809,10 +809,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#suspected-cui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suspected CUI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-built-in-bundle" class="md-nav__link">
     <span class="md-ellipsis">
       
         The built-in bundle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#starter-request-screening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starter request screening
       
     </span>
   </a>
@@ -959,7 +981,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2037,10 +2059,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#suspected-cui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suspected CUI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-built-in-bundle" class="md-nav__link">
     <span class="md-ellipsis">
       
         The built-in bundle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#starter-request-screening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starter request screening
       
     </span>
   </a>
@@ -2169,12 +2213,12 @@ action before using this entry in a strict configuration.</p>
 <tr>
 <td><code>type</code></td>
 <td>All; required</td>
-<td><code>builtin</code>, <code>regex</code>, or <code>dictionary</code></td>
+<td><code>builtin</code>, <code>regex</code>, <code>dictionary</code>, or <code>cui</code></td>
 </tr>
 <tr>
 <td><code>action</code></td>
 <td>All; optional</td>
-<td><code>sanitize</code> or <code>block</code>; omitted inherits <code>policy.profile</code>. Explicit sanitize is invalid under strict</td>
+<td><code>sanitize</code> or <code>block</code>; omitted inherits <code>policy.profile</code>. Explicit sanitize is invalid under strict. The <code>cui</code> type always blocks</td>
 </tr>
 <tr>
 <td><code>pattern</code></td>
@@ -2204,6 +2248,13 @@ or dictionaries. Unknown YAML field names are rejected. Rules are loaded from
 the one selected YAML file; there is no automatic merge with starter rules.
 Omitting rules does not enable built-ins. Sanitize can validate with no rules
 and then detect nothing; strict requires at least one.</p>
+<h2 id="suspected-cui">Suspected CUI<a class="headerlink" href="#suspected-cui" title="Permanent link">&para;</a></h2>
+<p>The starter configuration includes a <a href="../policy/#suspected-cui-checker"><code>type: cui</code> rule</a>
+that blocks heuristic matches in request text, including supported extracted
+attachments when extraction is enabled. Add the rule to existing configurations
+to enable the same check.
+The rule accepts only the optional action <code>block</code> and requires
+<code>policy.on_error: block</code>.</p>
 <h2 id="the-built-in-bundle">The built-in bundle<a class="headerlink" href="#the-built-in-bundle" title="Permanent link">&para;</a></h2>
 <p>This <strong>partial YAML edit</strong> enables the complete bundle:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">rules</span><span class="p">:</span>
@@ -2286,6 +2337,14 @@ For OCI configuration fields and AWS credential assignments, use the
 General hostnames, local paths, usernames, and names specific to your
 organization need your own rules. A hostname that encodes an address is not
 an IP literal. See <a href="../limitations/">limitations</a>.</p>
+<h2 id="starter-request-screening">Starter request screening<a class="headerlink" href="#starter-request-screening" title="Permanent link">&para;</a></h2>
+<p>The starter configuration used by <code>cui-proxy init</code> and fresh installs includes
+the <code>instruction-override-disclosure</code> blocking rule. It matches a narrow
+combination of an instruction override and a request to disclose a system or
+developer prompt. Like other regex rules, it can match quoted text that contains
+the same wording. It runs locally as part of request sanitization and requires
+no classifier or model. Existing configuration files keep the rules they
+specify.</p>
 <h2 id="custom-regular-expressions">Custom regular expressions<a class="headerlink" href="#custom-regular-expressions" title="Permanent link">&para;</a></h2>
 <p>Patterns use Go's RE2-style <code>regexp</code> syntax. Alternation, character classes,
 repetition, and flags such as <code>(?i)</code> are available. Lookaround and

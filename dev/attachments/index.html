@@ -27,7 +27,7 @@
     
     
       
-        <title>PDF and image inspection - cui-proxy</title>
+        <title>Attachment inspection - cui-proxy</title>
       
     
     
@@ -112,7 +112,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              PDF and image inspection
+              Attachment inspection
             
           </span>
         </div>
@@ -838,7 +838,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -856,7 +856,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2097,11 +2097,47 @@ with the original image or document layout.</p>
 <h2 id="supported-input-and-local-tools">Supported input and local tools<a class="headerlink" href="#supported-input-and-local-tools" title="Permanent link">&para;</a></h2>
 <p>Direct content parts of unambiguous Responses API <strong>user messages</strong> support:</p>
 <ul>
-<li><code>input_file</code> with <code>file_data: "data:application/pdf;base64,..."</code> and optional
-  string <code>filename</code>.</li>
-<li><code>input_image</code> with <code>image_url: "data:image/png;base64,..."</code> or
-  <code>"data:image/jpeg;base64,..."</code> and optional <code>detail: auto|low|high</code>.</li>
+<li><code>input_file</code> with an optional string <code>filename</code> and inline <code>file_data</code> in the
+  form <code>data:&lt;media-type&gt;;base64,...</code> for these formats:</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Media type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PDF</td>
+<td><code>application/pdf</code></td>
+</tr>
+<tr>
+<td>Word (.doc)</td>
+<td><code>application/msword</code></td>
+</tr>
+<tr>
+<td>Word (.docx)</td>
+<td><code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code></td>
+</tr>
+<tr>
+<td>Excel (.xls)</td>
+<td><code>application/vnd.ms-excel</code></td>
+</tr>
+<tr>
+<td>Excel (.xlsx)</td>
+<td><code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code></td>
+</tr>
+<tr>
+<td>- <code>input_image</code> with <code>image_url: "data:image/png;base64,..."</code> or</td>
+<td></td>
+</tr>
+<tr>
+<td><code>"data:image/jpeg;base64,..."</code> and optional <code>detail: auto|low|high</code>.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
 <p>Images in <strong>function and custom tool results</strong> are also converted when they
 are direct parts of an array-valued <code>output</code> in a top-level <code>input</code> item of
 type <code>function_call_output</code> or <code>custom_tool_call_output</code>. The item must have
@@ -2109,10 +2145,11 @@ a nonempty string <code>call_id</code> and no duplicate fields. The same <code>i
 formats and detail values listed above apply. Each image becomes an
 <code>input_text</code> part; surrounding text, output order and call identity are
 preserved. Extracted tool text follows the same sanitization and blocking
-rules as user attachments. All attachments share the request's extraction
+rules as user attachments. This includes the <a href="../policy/#suspected-cui-checker">suspected CUI checker</a>
+when enabled. All attachments share the request's extraction
 budgets. This supports tools returning screenshots without forwarding the
 screenshots themselves.</p>
-<p>Tool-result PDFs, computer-use output items, images nested in arbitrary
+<p>File attachments in tool results, computer-use output items, images nested in arbitrary
 objects, and attachments in assistant messages remain unsupported. Objects
 encoded inside text are inspected as text/embedded JSON and do not acquire
 attachment conversion privileges. Tool names do not affect eligibility.
@@ -2127,6 +2164,23 @@ terminal's PATH when launched from a menu bar or service. For example, Homebrew
 on macOS provides <code>brew install poppler tesseract</code>. Restart the proxy after
 changing its tool environment. <a href="https://github.com/tesseract-ocr/tesseract/blob/main/doc/tesseract.1.asc">Tesseract's command-line documentation</a>
 describes its local stdin/stdout OCR interface.</p>
+<p>For Word and Excel, install a maintained Apache Tika 3.x application JAR and a
+compatible Java runtime. Put a launcher named <code>tika</code> on the proxy service
+<code>PATH</code>. For example, make this file executable after substituting absolute
+installation paths:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="ch">#!/bin/sh</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">exec</span><span class="w"> </span>/absolute/path/to/java<span class="w"> </span>-Xmx256m<span class="w"> </span>-jar<span class="w"> </span>/absolute/path/to/tika-app.jar<span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span>
+</code></pre></div>
+<p>The proxy checks that Tika identifies the document as the declared format.
+It screens the text Tika returns, including spreadsheet cells on multiple
+worksheets. Extracted text can lose formatting, formula behavior, images, and
+document structure. A mismatched format, parser error, empty output, missing
+launcher, or time or size limit blocks the request. The proxy uses private
+temporary files for Office input and parser scratch files, configures a 256 MiB
+Java heap, and caps Tika's JSON output at 4 MiB per document, in addition to the
+shared extracted-text limit. Tika is needed
+when processing Office attachments. The PDF and image readiness check
+continues to cover Poppler and Tesseract.</p>
 <p>A PDF page with no text is rendered locally and OCRed. Every page must yield text;
 blank or unreadable pages, encrypted PDFs, missing tools and failed extraction
 block the request. Tools run without a shell or inherited credentials; stderr
@@ -2144,9 +2198,9 @@ limits do not impose a hard OS memory limit on the external parsers. The normal
 request-body size limit also applies before conversion.</p>
 <p>Attachment refusals retain <code>422 reason=sanitize kind=bad_body</code>, with a safe detail
 code and a fixed explanation, for example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>detail=attachment_pdf_missing_tool. A local extraction tool is missing. Install Poppler ...
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>detail=attachment_pdf_missing_tool. A local extraction tool is missing. Install Poppler ...
 </code></pre></div>
-<p>Categories are <code>pdf</code>, <code>image</code>, <code>file</code>, <code>audio</code> or <code>binary</code>. The cause explains the next step:</p>
+<p>Categories are <code>pdf</code>, <code>office</code>, <code>image</code>, <code>file</code>, <code>audio</code> or <code>binary</code>. The cause explains the next step:</p>
 <table>
 <thead>
 <tr>
@@ -2169,7 +2223,7 @@ code and a fixed explanation, for example:</p>
 <tr>
 <td><code>unsupported</code></td>
 <td>Unsupported format or encrypted PDF</td>
-<td>Export an unlocked PDF or PNG/JPEG image, or paste text</td>
+<td>Export a supported unlocked document or image, or paste text</td>
 </tr>
 <tr>
 <td><code>shape</code></td>
@@ -2179,7 +2233,7 @@ code and a fixed explanation, for example:</p>
 <tr>
 <td><code>invalid</code></td>
 <td>Invalid encoding, image or document</td>
-<td>Re-export a valid document/image</td>
+<td>Re-export a valid document or image</td>
 </tr>
 <tr>
 <td><code>limit</code></td>
@@ -2189,7 +2243,7 @@ code and a fixed explanation, for example:</p>
 <tr>
 <td><code>missing_tool</code></td>
 <td>Local extractor executable is unavailable</td>
-<td>Install Poppler/Tesseract and check the service PATH</td>
+<td>Install Poppler for PDFs, Tesseract for OCR, or Apache Tika for Office, then check the service PATH</td>
 </tr>
 <tr>
 <td><code>failed</code></td>

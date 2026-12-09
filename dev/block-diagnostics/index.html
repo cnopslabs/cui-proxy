@@ -824,7 +824,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -1193,6 +1193,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#local-classifier-refusals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local classifier refusals
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#attachment-specific-details" class="md-nav__link">
@@ -1976,6 +1987,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#local-classifier-refusals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local classifier refusals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#attachment-specific-details" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2106,9 +2128,18 @@ blocked: it is masked as a <code>REDACTED-&lt;8hex&gt;</code> token instead and 
 <p>For Git/SSH failures, first identify whether the error comes from the model
 request or the local command. See the <a href="../configuration/#git-and-ssh-troubleshooting">configuration walkthrough</a>
 for the decision table and supported overrides.</p>
+<h2 id="local-classifier-refusals">Local classifier refusals<a class="headerlink" href="#local-classifier-refusals" title="Permanent link">&para;</a></h2>
+<p>With the <a href="../configuration/#screen-responses-requests-with-a-local-classifier">request guard</a>
+enabled, <code>classifier_rejected</code> means the local classifier returned a block
+verdict. <code>classifier_unavailable</code> means the proxy could not get a valid verdict.
+Both outcomes stop the request before it reaches the provider and discard its
+staged vault changes. Use the request ID with <code>cui-proxy explain</code> to inspect the
+recorded decision. Repeated conflicts while publishing approved mappings return
+HTTP 503 with reason <code>overload</code> and <code>Retry-After: 1</code>. Use bounded backoff. A
+checkpoint failure after approval uses reason <code>vault</code>.</p>
 <h2 id="attachment-specific-details">Attachment-specific details<a class="headerlink" href="#attachment-specific-details" title="Permanent link">&para;</a></h2>
 <p>Attachments default to <code>policy.attachments: block</code>. With
-<code>policy.attachments: extract_text</code>, supported inline PDFs and PNG/JPEG images
+<code>policy.attachments: extract_text</code>, supported inline PDFs, Word and Excel documents, and PNG/JPEG images
 are converted locally, then sanitized; original attachment bytes are never
 forwarded. See <a href="../attachments/">Attachment inspection</a> for tools and limits.</p>
 <p>Attachment errors retain <code>reason=sanitize kind=bad_body</code> and add a safe

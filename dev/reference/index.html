@@ -829,7 +829,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2334,13 +2334,19 @@ bound. <code>localhost</code> is accepted. Do not point Codex at the dashboard p
 <tr>
 <td><code>policy.on_error</code></td>
 <td><code>block</code></td>
-<td><code>block</code> or <code>passthrough</code>. Passthrough can forward the original body on eligible sanitizer failures and is invalid with strict or any explicit blocking rule. It does not permit unsupported content or override policy matches.</td>
+<td><code>block</code> or <code>passthrough</code>. Passthrough can forward the original body on eligible sanitizer failures and is invalid with strict, a blocking rule (including <code>cui</code>), or a request guard. It does not permit unsupported content or override policy matches.</td>
 <td>Reload</td>
 </tr>
 <tr>
 <td><code>policy.attachments</code></td>
 <td><code>block</code></td>
-<td><code>block</code> or <code>extract_text</code>. From v0.4.0: supported inline PDF/PNG/JPEG becomes locally extracted text before scanning; original files never forwarded. All body failures block in extraction mode. See <a href="../attachments/">attachments</a>.</td>
+<td><code>block</code> or <code>extract_text</code>. Supported inline PDFs, Word and Excel documents, and PNG/JPEG images become locally extracted text before scanning. All body failures block in extraction mode. See <a href="../attachments/">attachments</a>.</td>
+<td>Reload</td>
+</tr>
+<tr>
+<td><code>policy.request_guard</code></td>
+<td>Disabled</td>
+<td>Requires an allow verdict from a local Unix-socket classifier before forwarding a sanitized Responses request. See <a href="../configuration/#screen-responses-requests-with-a-local-classifier">request guard settings</a>.</td>
 <td>Reload</td>
 </tr>
 <tr>
@@ -2467,12 +2473,12 @@ also reread on reload.</p>
 <tr>
 <td><code>type</code></td>
 <td>All rules</td>
-<td>No default. <code>builtin</code>, <code>regex</code>, or <code>dictionary</code>.</td>
+<td>No default. <code>builtin</code>, <code>regex</code>, <code>dictionary</code>, or <code>cui</code>. See <a href="../policy/#suspected-cui-checker">suspected CUI</a>.</td>
 </tr>
 <tr>
 <td><code>action</code></td>
 <td>None</td>
-<td>Omitted follows profile. Explicit <code>sanitize</code> or <code>block</code>; <code>sanitize</code> is invalid under strict.</td>
+<td>Omitted follows profile. Explicit <code>sanitize</code> or <code>block</code>; <code>sanitize</code> is invalid under strict. The <code>cui</code> type always blocks.</td>
 </tr>
 <tr>
 <td><code>pattern</code></td>

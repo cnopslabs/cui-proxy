@@ -824,7 +824,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2446,7 +2446,7 @@ The <a href="../reference/">field reference</a> explains every setting.</p>
 </tr>
 <tr>
 <td><strong>Type</strong></td>
-<td><code>builtin</code>, <code>regex</code>, or <code>dictionary</code>.</td>
+<td><code>builtin</code>, <code>regex</code>, <code>dictionary</code>, or <code>cui</code>.</td>
 </tr>
 <tr>
 <td><strong>Synth</strong></td>
@@ -2454,7 +2454,7 @@ The <a href="../reference/">field reference</a> explains every setting.</p>
 </tr>
 <tr>
 <td><strong>Action</strong></td>
-<td>Effective <code>sanitize</code> or <code>block</code>, after applying the profile. Omitted YAML actions are resolved here.</td>
+<td>Effective <code>sanitize</code> or <code>block</code>, after applying the profile. Omitted YAML actions are resolved here. The <code>cui</code> type always shows <code>block</code>.</td>
 </tr>
 <tr>
 <td><strong>Pattern / file</strong></td>
@@ -2478,8 +2478,9 @@ same config file and its dictionary files; the button does not choose a file.
 A successful reload displays <code>reloaded</code> with a time and refreshes the effective
 configuration. A validation or rule-build failure keeps the old rules active.</p>
 <p>Reload applies rules, dictionary contents, <code>policy.profile</code>, <code>policy.on_error</code>,
-<code>policy.attachments</code> (from v0.4.0), and <code>policy.max_body_bytes</code>. In-flight requests
-finish with the snapshot they started with. Existing vault mappings remain available.</p>
+<code>policy.attachments</code>, <code>policy.request_guard</code>, and <code>policy.max_body_bytes</code>. In-flight
+requests finish with the snapshot they started with. Existing vault mappings
+remain available.</p>
 <p>Listener addresses, upstreams, <code>allow_non_loopback</code>, vault settings and <strong>all
 explicit audit-setting changes</strong> need a restart. A reload can succeed while
 keeping these running values; the daemon logs <code>WARN restart required for: …</code>.

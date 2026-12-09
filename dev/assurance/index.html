@@ -824,7 +824,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -2173,12 +2173,19 @@ even under passthrough. Regression and fuzz coverage lives in
 <a href="../verification/#workspace-metadata-smoke-2026-11-08">verification</a> records
 the synthetic live probe. Credentials remain an inspection exception.</p>
 <h2 id="optional-local-attachment-processing">Optional local attachment processing<a class="headerlink" href="#optional-local-attachment-processing" title="Permanent link">&para;</a></h2>
-<p>The <a href="../attachments/">attachment mode</a> requires maintained Poppler
-and Tesseract installations. Native parsers run as the proxy user with capped
-input/output, time and concurrency; they are not isolated by an OS sandbox or
-hard memory limit. They receive no inherited credentials and perform no remote
-fetches. Only extracted text enters the sanitizer and upstream request. OCR
-recognition can be incomplete or incorrect; detector coverage remains limited.</p>
+<p>The <a href="../attachments/">attachment mode</a> uses maintained Poppler and Tesseract
+for PDF and image extraction and Apache Tika for Word and Excel. Helpers run as
+the proxy user with input, output, time, and concurrency limits. Office
+extraction also configures a bounded Java heap and keeps parser scratch files
+in the private per-request directory. The proxy does not place helpers in an OS
+sandbox or impose a hard process memory limit. Helpers receive no inherited
+credentials, and attachment references are refused. Only extracted text
+enters the sanitizer and can reach the upstream. OCR and other extraction
+methods can miss content.</p>
+<p>The starter policy’s <a href="../policy/#suspected-cui-checker">suspected CUI checker</a> blocks
+heuristic matches. The optional <a href="../configuration/#screen-responses-requests-with-a-local-classifier">request guard</a>
+requires an explicit allow response from the configured local classifier.
+Both require fail-closed policy settings.</p>
 <h2 id="deployment-and-routine-checks">Deployment and routine checks<a class="headerlink" href="#deployment-and-routine-checks" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Build with the required patched Go toolchain. Run <code>make test</code>, <code>make lint</code>,

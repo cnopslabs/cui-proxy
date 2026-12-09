@@ -824,7 +824,7 @@
   <span class="md-ellipsis">
     
   
-    PDF and image inspection
+    Attachment inspection
   
 
     
@@ -1923,7 +1923,7 @@
 
 
 <h1 id="repeated-image-extraction">Repeated image extraction<a class="headerlink" href="#repeated-image-extraction" title="Permanent link">&para;</a></h1>
-<p>When attachment policy is <code>extract_text</code>, validated inline PNG and JPEG images can reuse successful OCR output for a short time. Every request still validates the image, charges its attachment count/decoded bytes/text budget, and sanitizes extracted text with the request's current rules. A policy reload can therefore block text from a previously successful cache entry. PDF extraction remains uncached.</p>
+<p>When attachment policy is <code>extract_text</code>, validated inline PNG and JPEG images can reuse successful OCR output for a short time. Every request still validates the image, charges its attachment count/decoded bytes/text budget, and sanitizes extracted text with the request's current rules. A policy reload can therefore block text from a previously successful cache entry. PDF, Word, and Excel extraction run afresh for each request.</p>
 <p>The process-local cache retains at most <strong>32 entries and 4 MiB of OCR output</strong>, with <strong>30-second expiry</strong>. Hits do not refresh expiry. Least-recently-used entries are evicted when either bound is reached. Entries are removed by expiry timers even without new requests, subject to runtime scheduling. Removed output buffers are cleared; this is not a guarantee of secure memory erasure or a total-RSS limit.</p>
 <p>Cached OCR output can contain sensitive plaintext until eviction or expiry. Images are not retained in the cache. Nothing is written to disk, and cache fingerprints/content are not exposed in metrics or logs. Restarting the process clears reuse state. Empty, invalid, oversized, failed and cancelled extraction results are not cached.</p>
 <p>Reuse identity includes image content and format, the executable's exact contents and path, OCR options, the fixed helper environment, and the cache algorithm version. The current helper must still be discoverable. A missing, replaced or unreadable helper cannot reuse an old identity; if the path is not a regular file, cannot be fingerprinted safely, or exceeds the 32 MiB fingerprint-read bound, extraction runs uncached. Library or language-data changes require a proxy restart for immediate invalidation; otherwise existing entries expire within their normal validity period.</p>
