@@ -43,8 +43,11 @@ for the decision table and supported overrides.
 With the [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
 enabled, `classifier_rejected` means the local classifier returned a block
 verdict. `classifier_unavailable` means the proxy could not get a valid verdict.
-Both outcomes stop the request before it reaches the provider. Use the request
-ID with `cui-proxy explain` to inspect the recorded decision.
+Both outcomes stop the request before it reaches the provider and discard its
+staged vault changes. Use the request ID with `cui-proxy explain` to inspect the
+recorded decision. Repeated conflicts while publishing approved mappings return
+HTTP 503 with reason `overload` and `Retry-After: 1`. Use bounded backoff. A
+checkpoint failure after approval uses reason `vault`.
 
 ## Attachment-specific details
 

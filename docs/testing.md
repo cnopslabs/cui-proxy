@@ -143,8 +143,11 @@ send fabricated inline attachments through the Responses route.
   `cui-proxy explain REQUEST-ID`.
 - With the [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
   enabled, confirm the classifier receives the sanitized request, including
-  extracted text. Check that a block verdict or unavailable classifier stops
-  the request.
+  extracted text. Send a fabricated value that would create a fresh mapping.
+  A block verdict or an unavailable classifier should leave both the upstream
+  call count and vault size unchanged. For an allowed request in file mode,
+  restart the proxy and verify that the same synthetic still restores to the
+  original fabricated value.
 - Check disabled extraction, file IDs or URLs, malformed files, mismatched
   Office media types, and missing tools. Compare the recorded refusal with the
   expected diagnostic.

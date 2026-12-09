@@ -97,7 +97,11 @@ response. File-vault persistence is required before forwarding.
    token; a failed retry blocks by default.
 7. **Screen locally when enabled.** The [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
    sends the sanitized Responses request to the configured classifier over a
-   Unix socket. Forwarding requires an explicit allow verdict.
+   Unix socket. New request header and body mappings stay staged until an
+   explicit allow verdict. The proxy then publishes them atomically. If the
+   shared vault changes during preparation or screening, the proxy can retry
+   with the current vault and requests a fresh verdict if the screening input
+   changes. In file mode, the existing checkpoint must succeed before forwarding.
 8. **Record the decision and forward.** The decision log is written before
    forwarding. It records metadata such as request ID, outcome, rule names,
    and counts, without request text or original values. With strict policy, a

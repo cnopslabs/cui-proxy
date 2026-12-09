@@ -17,7 +17,7 @@
 
 ### Fixed
 
-- Guarded requests stage new mappings and reservations until the classifier allows the request. A refusal or classifier failure leaves the shared vault unchanged by that request. Concurrent vault changes trigger a retry, with fresh screening if the classifier input changes.
+- Guarded requests stage new mappings and reservations until the classifier allows the request. A refusal or classifier failure leaves the shared vault unchanged by that request. The proxy retries concurrent vault conflicts up to three preparation attempts and requests a fresh verdict if the classifier input changes. It returns HTTP 503 if conflicts persist. File mode still checkpoints approved mappings before forwarding.
 
 ### Documentation and coverage
 

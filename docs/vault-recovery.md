@@ -6,6 +6,14 @@ Mappings connect a synthetic shown to a model with the exact original needed by 
 
 File mode checkpoints mappings before forwarding each request. A successful checkpoint includes the encrypted snapshot, file sync, atomic rename and parent-directory sync. Requests that introduce no changes normally reuse the last checkpoint. Concurrent requests, periodic saves and shutdown saves share serialization; a completed checkpoint includes every mapping required by that request. Structured Codex workspace metadata uses this same boundary.
 
+The [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
+stages new mappings and reservations from headers and the body. Classifier
+refusals and failures leave those changes out of the shared vault, including
+periodic saves. After approval, the proxy checks the vault version before
+publishing the staged changes, then uses the same durable checkpoint in file
+mode. If a concurrent update changes the prepared classifier input, the proxy
+screens the new input before publishing.
+
 If saving fails, the request is refused with HTTP 503, reason `vault`, and recovery category `dependency` / retry `after_repair`. No upstream request is made. Repair disk space, path availability or permissions and retry; keep the existing vault and key. The service retains mappings in memory and does not mark the failed save as complete. A failure after rename may already have replaced the file, so failure does not mean the old snapshot remains unchanged. Check safe log kinds and use the request ID with `cui-proxy explain`; health alone is not proof that new mappings can be persisted.
 
 Periodic saves still run every 30 seconds for unforwarded changes, and graceful shutdown attempts a final save. The timer is not a hard maximum loss window for unforwarded mappings: slow or failing storage can extend it. Cancellation prevents forwarding, but cannot interrupt a filesystem sync already in progress.
