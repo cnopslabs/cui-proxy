@@ -4,6 +4,10 @@
 
 ### Added
 
+- Enable a deterministic block rule in new starter configs for explicit
+  instruction overrides paired with requests to disclose hidden prompts.
+  The rule runs locally without a classifier.
+
 - **Local Word and Excel extraction.** Inline DOC, DOCX, XLS, and XLSX files previously stopped at the unsupported-attachment check. With `policy.attachments: extract_text` and an Apache Tika launcher on the proxy service PATH, users can submit those files directly. The proxy screens the extracted text under the configured policy, forwards only that text, and blocks the request if extraction fails. [Attachment inspection](docs/attachments.md)
 - **Suspected CUI screening.** An organization may need to block a document based on its markings or context, even when it contains no configured dictionary term or identifier. The optional `type: cui` rule checks for control markings, established CUI phrases, and combinations of defense-contract and engineering-document signals. It also checks text extracted from supported attachments when extraction is enabled. A match blocks under either policy profile and returns HTTP 422 with the rule name. The heuristic can miss unmarked material or signals split across message parts. [Policy](docs/policy.md#suspected-cui-checker) · [Attachment inspection](docs/attachments.md)
 - **Local classifier for Codex Responses requests.** Existing rules handle known sensitive-data patterns. Operators who need an additional decision based on request context can enable `policy.request_guard`. After the existing rules run, the proxy sends the sanitized request to a separately deployed classifier over a Unix socket and forwards only after an explicit `allow` verdict. A rejection returns HTTP 422 with `classifier_rejected`. An unavailable classifier or invalid verdict returns HTTP 503 with `classifier_unavailable`. [Configuration](docs/configuration.md#screen-responses-requests-with-a-local-classifier)

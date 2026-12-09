@@ -307,6 +307,10 @@ sanitization. All rules run: order is not an allow/block firewall list.
 
 ## Screen Responses requests with a local classifier
 
+New starter configurations include a deterministic [blocking rule](rules.md#starter-request-screening)
+that runs without a classifier. The local classifier adds optional screening
+for deployments that use the guarded Responses request format.
+
 Set `policy.request_guard` to opt in. The proxy stages new pseudonyms and
 reservations from request metadata and body until the classifier allows the
 request. A classifier refusal or failure discards those staged changes.

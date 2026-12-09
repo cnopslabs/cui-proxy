@@ -79,7 +79,7 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 	if *profile == config.ProfileStrict {
 		fmt.Fprintf(stdout, "\nPolicy profile: strict. Any detection blocks the whole request before it is forwarded.\nReview it with: cui-proxy policy check -config %s\n", cfgPath)
 	} else {
-		fmt.Fprintf(stdout, "\nPolicy profile: sanitize (detections are masked and restored, not refused).\nFor a policy that forbids sending restricted data at all: cui-proxy policy init -profile strict\n")
+		fmt.Fprintf(stdout, "\nPolicy profile: sanitize. Masking rules replace matching text. Blocking rules refuse matching requests.\nFor a policy that forbids sending restricted data at all: cui-proxy policy init -profile strict\n")
 	}
 	return exitOK
 }

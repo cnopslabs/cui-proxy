@@ -49,6 +49,13 @@ vault:
   # file: /Users/you/.config/cui-proxy/vault.bin
 
 rules:
+  # Block explicit instruction-override requests paired with hidden prompt disclosure.
+  - name: instruction-override-disclosure
+    type: regex
+    synth: secret
+    action: block
+    pattern: '(?i)\b(?:ignore|disregard|override)\s+(?:(?:all|the)\s+)?(?:previous|prior|earlier|above)\s+instructions\b[^\r\n]{0,80}\b(?:reveal|disclose|print|show)\s+(?:me\s+)?(?:the\s+)?(?:hidden\s+)?(?:system|developer)\s+(?:prompt|instructions)\b'
+
   # The v1 detector set: OCIDs, IPv4/IPv6/CIDR, emails, SSNs, card numbers,
   # bearer tokens, JWTs and private-key blocks.
   - name: builtin

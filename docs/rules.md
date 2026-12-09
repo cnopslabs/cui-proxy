@@ -101,6 +101,16 @@ General hostnames, local paths, usernames, and names specific to your
 organization need your own rules. A hostname that encodes an address is not
 an IP literal. See [limitations](limitations.md).
 
+## Starter request screening
+
+The starter configuration used by `cui-proxy init` and fresh installs includes
+the `instruction-override-disclosure` blocking rule. It matches a narrow
+combination of an instruction override and a request to disclose a system or
+developer prompt. Like other regex rules, it can match quoted text that contains
+the same wording. It runs locally as part of request sanitization and requires
+no classifier or model. Existing configuration files keep the rules they
+specify.
+
 ## Custom regular expressions
 
 Patterns use Go's RE2-style `regexp` syntax. Alternation, character classes,
