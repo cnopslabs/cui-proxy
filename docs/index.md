@@ -42,11 +42,12 @@ see [release readiness](release-readiness.md). Stable distribution is not a perf
 
     [Configuration recipes →](recipes.md)
 
-- **Inspect PDFs and images locally**
+- **Inspect documents and images locally**
 
-    Convert supported inline attachments to sanitized text and understand file-block diagnostics. Available from v0.4.0.
+    Convert supported inline PDFs, Word and Excel documents, and images to
+    sanitized text. Use request diagnostics to explain attachment blocks.
 
-    [PDF and image inspection →](attachments.md)
+    [Attachment inspection →](attachments.md)
 
 - **Understand the dashboard**
 

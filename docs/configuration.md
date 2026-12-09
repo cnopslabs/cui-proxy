@@ -255,6 +255,7 @@ there is no default upstream in the loader.
 | `policy.profile` | `sanitize` | `sanitize` or `strict` | Reload |
 | `policy.on_error` | `block` | `block` or restricted, unsafe `passthrough` behavior above | Reload |
 | `policy.attachments` (from v0.4.0) | `block` | `block` or `extract_text`; see [Attachment inspection](attachments.md) | Reloadable; local tools required for extraction |
+| `policy.request_guard` | Disabled | Optional [local classifier](#screen-responses-requests-with-a-local-classifier) over a Unix socket. Requires `policy.on_error: block` | Reload |
 | `policy.unsupported` | `block` | Only `block` accepted | Fixed behavior |
 | `policy.max_body_bytes` | `20971520` (20 MiB) | Request body limit in bytes; positive integer; zero uses default, not unlimited | Reload |
 | `vault.mode` | `memory` | `memory` or encrypted `file` | Restart |

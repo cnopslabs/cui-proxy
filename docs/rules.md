@@ -28,8 +28,8 @@ action before using this entry in a strict configuration.
 | Field | Applies to | Meaning |
 |---|---|---|
 | `name` | All; required | Unique rule name. Appears in diagnostics and logs, so use a category name, never a sensitive value |
-| `type` | All; required | `builtin`, `regex`, or `dictionary` |
-| `action` | All; optional | `sanitize` or `block`; omitted inherits `policy.profile`. Explicit sanitize is invalid under strict |
+| `type` | All; required | `builtin`, `regex`, `dictionary`, or `cui` |
+| `action` | All; optional | `sanitize` or `block`; omitted inherits `policy.profile`. Explicit sanitize is invalid under strict. The `cui` type always blocks |
 | `pattern` | Regex; required | Go regular expression; the whole match is selected |
 | `validate` | Regex; optional | Additional candidate validator: `ipv4`, `ssn`, `luhn`, or `ocid` |
 | `file` | Dictionary; required | Literal entries, one per line. Relative paths resolve from the YAML file's directory |
@@ -41,6 +41,13 @@ or dictionaries. Unknown YAML field names are rejected. Rules are loaded from
 the one selected YAML file; there is no automatic merge with starter rules.
 Omitting rules does not enable built-ins. Sanitize can validate with no rules
 and then detect nothing; strict requires at least one.
+
+## Suspected CUI
+
+Add a named [`type: cui` rule](policy.md#suspected-cui-checker) to block
+heuristic matches in request text, including supported extracted attachments.
+The rule accepts only the optional action `block` and requires
+`policy.on_error: block`.
 
 ## The built-in bundle
 

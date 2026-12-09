@@ -106,7 +106,7 @@ nav:
       - Rules and synthetic values: rules.md
       - OCI and AWS CLI rules: cloud-cli.md
       - Sanitize and strict policies: policy.md
-      - PDF and image inspection: attachments.md
+      - Attachment inspection: attachments.md
       - Configuration recipes: recipes.md
       - YAML and CLI reference: reference.md
   - Operate:

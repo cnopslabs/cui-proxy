@@ -50,12 +50,20 @@ the synthetic live probe. Credentials remain an inspection exception.
 
 ## Optional local attachment processing
 
-The [attachment mode](attachments.md) requires maintained Poppler
-and Tesseract installations. Native parsers run as the proxy user with capped
-input/output, time and concurrency; they are not isolated by an OS sandbox or
-hard memory limit. They receive no inherited credentials and perform no remote
-fetches. Only extracted text enters the sanitizer and upstream request. OCR
-recognition can be incomplete or incorrect; detector coverage remains limited.
+The [attachment mode](attachments.md) uses maintained Poppler and Tesseract
+for PDF and image extraction and Apache Tika for Word and Excel. Helpers run as
+the proxy user with input, output, time, and concurrency limits. Office
+extraction also configures a bounded Java heap and keeps parser scratch files
+in the private per-request directory. The proxy does not place helpers in an OS
+sandbox or impose a hard process memory limit. Helpers receive no inherited
+credentials, and attachment references are refused. Only extracted text
+enters the sanitizer and can reach the upstream. OCR and other extraction
+methods can miss content.
+
+The optional [suspected CUI checker](policy.md#suspected-cui-checker) blocks
+heuristic matches. The optional [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
+requires an explicit allow response from the configured local classifier.
+Both require fail-closed policy settings.
 
 ## Deployment and routine checks
 
