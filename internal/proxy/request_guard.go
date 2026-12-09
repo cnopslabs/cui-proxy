@@ -12,6 +12,9 @@ import (
 
 	"cui-proxy/internal/adapter"
 	"cui-proxy/internal/config"
+	"cui-proxy/internal/decisionlog"
+	"cui-proxy/internal/observe"
+	"cui-proxy/internal/transform"
 )
 
 func guardedContentType(header http.Header) bool {
@@ -79,4 +82,52 @@ func screen(ctx context.Context, guard config.RequestGuard, input adapter.Guarde
 	default:
 		return reasonScreenError
 	}
+}
+
+// serveGuarded stages header and body mappings together. A verdict applies
+// only to the prepared body, so a vault conflict requires fresh preparation
+// and approval. The ingress body is read just once.
+func (h *handler) serveGuarded(x *exchange, w http.ResponseWriter, original *http.Request, route adapter.Route, san *transform.Sanitizer, rest *transform.Restorer, readLimit int64) bool {
+	const maxAttempts = 3
+	ctx := original.Context()
+	guard := x.cfg.Policy.RequestGuard.WithDefaults()
+	var body []byte
+	var approved *adapter.GuardedRequest
+	for attempt := 0; attempt < maxAttempts; attempt++ {
+		staged, commit := san.StageMappings()
+		x.events = nil
+		x.decision = decisionlog.Forwarded
+		r, reason, d := h.inspectMetadata(x, original, staged)
+		if reason != "" {
+			return h.blockMetadata(x, reason, d)
+		}
+		if attempt == 0 {
+			body, reason = readRequestBody(x, w, r, readLimit)
+			if reason != "" {
+				return h.block(x, reason)
+			}
+		}
+		out, reason, d := h.sanitize(ctx, x, staged, body)
+		if reason != "" {
+			return h.blockDiag(x, reason, d)
+		}
+		if approved == nil || !bytes.Equal(out.Body, approved.Body) || !bytes.Equal(out.NormalizedBody, approved.NormalizedBody) {
+			func() {
+				defer x.trace.Measure(observe.Classifier)()
+				reason = screen(ctx, guard, out)
+			}()
+			if reason != "" {
+				return h.block(x, reason)
+			}
+			approved = &out
+		}
+		if commit(ctx) {
+			return h.forwardPrepared(x, r, route, out.Body, rest)
+		}
+		if ctx.Err() != nil {
+			return h.block(x, reasonScreenError)
+		}
+	}
+	w.Header().Set("Retry-After", "1")
+	return h.block(x, reasonOverload)
 }

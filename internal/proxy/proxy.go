@@ -405,50 +405,16 @@ func (h *handler) serve(x *exchange, w http.ResponseWriter, r *http.Request) boo
 		return h.block(x, reasonOverload)
 	}
 	defer release()
-	var metadataReason string
-	var metadataDiag diag
-	func() {
-		defer x.trace.Measure(observe.MetadataInspect)()
-		// Structured metadata is adapter-owned; all remaining headers and the
-		// query retain their fail-closed inspection.
-		var structuredHeaders []string
-		if hs, ok := h.d.Adapter.(adapter.HeaderSanitizer); ok {
-			r = r.Clone(r.Context())
-			c := &collector{}
-			if err := hs.SanitizeHeaders(r.Header, san.WithSink(c)); err != nil {
-				metadataReason, metadataDiag = reasonHeader, diagnose(err)
-				return
-			}
-			x.events = append(x.events, c.evs...)
-			structuredHeaders = hs.StructuredHeaders()
-		}
-		// Before reading the body: other headers and query are never rewritten, so a
-		// detected value blocks outright (on_error: passthrough does not apply).
-		if requestMetaSensitive(r, san, structuredHeaders) {
-			metadataReason = reasonHeader
-			return
-		}
-	}()
-	if metadataReason != "" {
-		if metadataDiag.kind == "" {
-			return h.block(x, metadataReason)
-		}
-		return h.blockDiag(x, metadataReason, metadataDiag)
+	if guard != nil && route.Kind == adapter.KindSanitize {
+		return h.serveGuarded(x, w, r, route, san, rest, readLimit)
 	}
-
-	var body []byte
-	var err error
-	func() {
-		defer x.trace.Measure(observe.IngressRead)()
-		body, err = io.ReadAll(http.MaxBytesReader(w, r.Body, readLimit))
-	}()
-	x.entry.BytesIn = len(body)
-	if err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			return h.block(x, reasonTooLarge)
-		}
-		return h.block(x, reasonBadRequest)
+	r, reason, d := h.inspectMetadata(x, r, san)
+	if reason != "" {
+		return h.blockMetadata(x, reason, d)
+	}
+	body, reason := readRequestBody(x, w, r, readLimit)
+	if reason != "" {
+		return h.block(x, reason)
 	}
 	x.decision = decisionlog.Forwarded
 	switch route.Kind {
@@ -469,20 +435,56 @@ func (h *handler) serve(x *exchange, w http.ResponseWriter, r *http.Request) boo
 		} else if len(x.entry.Rules) > 0 {
 			x.decision, x.counts = decisionlog.Sanitized, x.entry.Rules
 		}
-		if guard != nil {
-			var reason string
-			func() {
-				defer x.trace.Measure(observe.Classifier)()
-				reason = screen(r.Context(), guard.WithDefaults(), out)
-			}()
-			if reason != "" {
-				return h.block(x, reason)
-			}
-		}
 		body = out.Body
 	default:
 		return h.block(x, reasonInternal)
 	}
+	return h.forwardPrepared(x, r, route, body, rest)
+}
+
+func (h *handler) inspectMetadata(x *exchange, r *http.Request, san *transform.Sanitizer) (*http.Request, string, diag) {
+	defer x.trace.Measure(observe.MetadataInspect)()
+	// Structured metadata is adapter-owned. Other headers and the query are
+	// inspected before reading the body and can only pass or block.
+	var structuredHeaders []string
+	if hs, ok := h.d.Adapter.(adapter.HeaderSanitizer); ok {
+		r = r.Clone(r.Context())
+		c := &collector{}
+		if err := hs.SanitizeHeaders(r.Header, san.WithSink(c)); err != nil {
+			return nil, reasonHeader, diagnose(err)
+		}
+		x.events = append(x.events, c.evs...)
+		structuredHeaders = hs.StructuredHeaders()
+	}
+	if requestMetaSensitive(r, san, structuredHeaders) {
+		return nil, reasonHeader, diag{}
+	}
+	return r, "", diag{}
+}
+
+func (h *handler) blockMetadata(x *exchange, reason string, d diag) bool {
+	if d.kind == "" {
+		return h.block(x, reason)
+	}
+	return h.blockDiag(x, reason, d)
+}
+
+func readRequestBody(x *exchange, w http.ResponseWriter, r *http.Request, limit int64) ([]byte, string) {
+	defer x.trace.Measure(observe.IngressRead)()
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
+	x.entry.BytesIn = len(body)
+	var tooLarge *http.MaxBytesError
+	switch {
+	case errors.As(err, &tooLarge):
+		return nil, reasonTooLarge
+	case err != nil:
+		return nil, reasonBadRequest
+	default:
+		return body, ""
+	}
+}
+
+func (h *handler) forwardPrepared(x *exchange, r *http.Request, route adapter.Route, body []byte, rest *transform.Restorer) bool {
 	if len(x.events) > 0 {
 		if x.entry.Rules == nil {
 			x.entry.Rules = map[string]int{}

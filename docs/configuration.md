@@ -307,7 +307,14 @@ sanitization. All rules run: order is not an allow/block firewall list.
 
 ## Screen Responses requests with a local classifier
 
-Set `policy.request_guard` to opt in. Guarded requests must be UTF-8
+Set `policy.request_guard` to opt in. The proxy stages new pseudonyms and
+reservations from request metadata and body until the classifier allows the
+request. A classifier refusal or failure discards those staged changes.
+If another request changes the vault during screening, the proxy can prepare
+the request again and obtains a fresh verdict if the classifier input changes.
+Repeated conflicts return a retryable HTTP 503.
+
+Guarded requests must be UTF-8
 `application/json` to `POST /v1/responses`, with no query parameters.
 `policy.on_error` must be `block`.
 

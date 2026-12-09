@@ -15,6 +15,10 @@
 - Guarded requests reuse existing detector scans and attachment setup. Existing sensitive-data rules run before local classification.
 - Classifier decisions use fixed diagnostic codes and record classifier latency. `cui-proxy explain` shows the recorded refusal by request ID when decision logging is enabled. Request text and matched excerpts stay out of diagnostics.
 
+### Fixed
+
+- Guarded requests stage new mappings and reservations until the classifier allows the request. A refusal or classifier failure leaves the shared vault unchanged by that request. Concurrent vault changes trigger a retry, with fresh screening if the classifier input changes.
+
 ### Documentation and coverage
 
 - Updated configuration, CUI policy, attachment inspection, refusal diagnostics, and the embedded offline manual.
