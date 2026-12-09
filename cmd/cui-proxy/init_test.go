@@ -59,7 +59,7 @@ func TestInitWritesStarterFiles(t *testing.T) {
 
 	// The written config must be valid as it stands.
 	code, out, errOut = runCLI("", "check-config", "-config", filepath.Join(dir, "config.yaml"))
-	if code != 0 || out != "ok: 4 rules\n" {
+	if code != 0 || out != "ok: 5 rules\n" {
 		t.Fatalf("check-config on init output: code %d, out %q, err %q", code, out, errOut)
 	}
 }
@@ -94,6 +94,22 @@ func TestInitBlocksInstructionOverrideAndDisclosure(t *testing.T) {
 				t.Fatalf("exit status = %d, want 0", code)
 			}
 		})
+	}
+}
+
+func TestInitEnablesSuspectedCUIBlocking(t *testing.T) {
+	dir := t.TempDir()
+	if code, _, _ := runCLI("", "init", "-dir", dir); code != 0 {
+		t.Fatalf("init exit status = %d", code)
+	}
+
+	cfg := filepath.Join(dir, "config.yaml")
+	code, _, diagnostic := runCLI("CUI\nExample project handover notes.", "test-rules", "-config", cfg)
+	if code != 1 || !strings.Contains(diagnostic, "rule=suspected-cui") {
+		t.Fatalf("test-rules exit status = %d, want a block by suspected-cui", code)
+	}
+	if code, _, _ := runCLI("Summarize the meeting agenda.", "test-rules", "-config", cfg); code != 0 {
+		t.Fatalf("ordinary text exit status = %d, want 0", code)
 	}
 }
 

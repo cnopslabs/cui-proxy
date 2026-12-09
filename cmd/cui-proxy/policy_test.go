@@ -23,7 +23,7 @@ func TestPolicyInitWritesProfile(t *testing.T) {
 		if !strings.Contains(readFile(t, cfg), want) {
 			t.Errorf("-profile %s: config lacks %q", profile, want)
 		}
-		if code, out, errOut := runCLI("", "check-config", "-config", cfg); code != 0 || out != "ok: 4 rules\n" {
+		if code, out, errOut := runCLI("", "check-config", "-config", cfg); code != 0 || out != "ok: 5 rules\n" {
 			t.Errorf("-profile %s: check-config: code %d, out %q, err %q", profile, code, out, errOut)
 		}
 	}

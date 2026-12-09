@@ -88,7 +88,7 @@ response. File-vault persistence is required before forwarding.
    Overlaps become a union so a shorter match cannot leave part of another
    detected value exposed. Any effective blocking match rejects the request
    before forwarding. Otherwise the sanitizer replaces the detected spans.
-   The optional [suspected CUI checker](policy.md#suspected-cui-checker) blocks
+   The starter policy’s [suspected CUI checker](policy.md#suspected-cui-checker) blocks
    matches in text, including text extracted from attachments.
 6. **Allocate mappings and check restoration.** The vault reserves detected
    originals, avoids collisions, and supplies stable synthetics. The sanitizer

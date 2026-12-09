@@ -60,7 +60,7 @@ credentials, and attachment references are refused. Only extracted text
 enters the sanitizer and can reach the upstream. OCR and other extraction
 methods can miss content.
 
-The optional [suspected CUI checker](policy.md#suspected-cui-checker) blocks
+The starter policy’s [suspected CUI checker](policy.md#suspected-cui-checker) blocks
 heuristic matches. The optional [request guard](configuration.md#screen-responses-requests-with-a-local-classifier)
 requires an explicit allow response from the configured local classifier.
 Both require fail-closed policy settings.

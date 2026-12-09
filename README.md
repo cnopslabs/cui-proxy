@@ -18,8 +18,8 @@ names) are swapped for synthetic values from reserved ranges (RFC 5737 /
 RFC 3849 addresses, `.example` host and mail names) on the way out, and
 swapped back on the way in.
 
-Optional policies can block [suspected CUI](docs/policy.md#suspected-cui-checker)
-and require approval from a [local request classifier](docs/configuration.md#screen-responses-requests-with-a-local-classifier)
+The starter policy blocks [suspected CUI](docs/policy.md#suspected-cui-checker).
+Operators can also require approval from a [local request classifier](docs/configuration.md#screen-responses-requests-with-a-local-classifier)
 before forwarding a Codex Responses request. [Attachment extraction](docs/attachments.md)
 screens text from supported inline PDFs, Word and Excel files, and images.
 

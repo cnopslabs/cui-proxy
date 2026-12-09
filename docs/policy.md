@@ -80,8 +80,8 @@ There is no per-value allowlist or individual built-in detector toggle in v0.7.0
 
 ## Suspected CUI checker
 
-Add this entry under `rules` in the proxy configuration alongside your
-existing rules, then reload the proxy.
+New starter configurations include this entry. For an existing configuration,
+add it under `rules` alongside your other rules, then reload the proxy.
 
 ```yaml
 rules:

@@ -44,8 +44,10 @@ and then detect nothing; strict requires at least one.
 
 ## Suspected CUI
 
-Add a named [`type: cui` rule](policy.md#suspected-cui-checker) to block
-heuristic matches in request text, including supported extracted attachments.
+The starter configuration includes a [`type: cui` rule](policy.md#suspected-cui-checker)
+that blocks heuristic matches in request text, including supported extracted
+attachments when extraction is enabled. Add the rule to existing configurations
+to enable the same check.
 The rule accepts only the optional action `block` and requires
 `policy.on_error: block`.
 

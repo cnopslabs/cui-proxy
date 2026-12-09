@@ -49,6 +49,10 @@ vault:
   # file: /Users/you/.config/cui-proxy/vault.bin
 
 rules:
+  # Refuse requests when local heuristics detect suspected CUI.
+  - name: suspected-cui
+    type: cui
+
   # Block explicit instruction-override requests paired with hidden prompt disclosure.
   - name: instruction-override-disclosure
     type: regex
